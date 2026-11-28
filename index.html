@@ -1,0 +1,2533 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>hist.viktoria • Русь-Україна (IX — перша пол. XIII ст.) • НМТ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,600&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        parchment: '#F7F3EB',
+                        cream: '#FFFDF9',
+                        borderLine: '#E5DEC9',
+                        olive: '#274031',
+                        oliveHover: '#1D3125',
+                        burgundy: '#6E2B36',
+                        burgundyHover: '#572029',
+                        ink: '#1E1C1A',
+                        muted: '#6B655D'
+                    },
+                    fontFamily: {
+                        sans: ['Montserrat', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #F7F3EB;
+            color: #1E1C1A;
+            font-family: 'Montserrat', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+
+        .editorial-card {
+            background-color: #FFFDF9;
+            border: 1px solid #E5DEC9;
+            border-radius: 20px;
+            box-shadow: 0 4px 20px -4px rgba(30, 28, 26, 0.05);
+        }
+
+        .interactive-card {
+            transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .interactive-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 26px -6px rgba(39, 64, 49, 0.12);
+            border-color: #274031;
+        }
+        .interactive-card:active {
+            transform: scale(0.99);
+        }
+
+        .btn-editorial {
+            transition: transform 0.14s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+            border-radius: 14px;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .btn-editorial:active:not(:disabled) {
+            transform: scale(0.97);
+        }
+
+        @keyframes fadeSlide {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-reveal {
+            animation: fadeSlide 0.25s ease-out forwards;
+        }
+
+        .marker-highlight {
+            background-color: rgba(110, 43, 54, 0.11);
+            color: #6E2B36;
+            padding: 1px 6px;
+            border-radius: 6px;
+            font-weight: 700;
+            font-style: normal;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-olive selection:text-cream">
+
+    <!-- ШАПКА -->
+    <header class="sticky top-0 z-40 bg-cream/95 backdrop-blur-sm border-b border-borderLine">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <button onclick="goHome()" class="btn-editorial bg-parchment hover:bg-borderLine/60 text-olive border border-borderLine px-3.5 py-2 text-xs font-bold flex items-center gap-1.5">
+                    <span>←</span>
+                    <span>Меню</span>
+                </button>
+                <div>
+                    <div class="inline-flex items-center gap-1.5 text-[11px] font-bold tracking-wider uppercase text-burgundy">
+                        <span>@hist.viktoria</span>
+                        <span class="opacity-40">•</span>
+                        <span>НМТ Історія України • Тема 3</span>
+                    </div>
+                    <h1 class="text-xs sm:text-sm font-bold text-olive tracking-tight">
+                        Русь-Україна (Київська держава) (IX — перша пол. XIII ст.)
+                    </h1>
+                </div>
+            </div>
+
+            <!-- Статистика прогресу (Серія, XP, Ранг) -->
+            <div class="flex items-center gap-2">
+                <div class="bg-cream border border-borderLine px-2.5 py-1.5 rounded-[12px] flex items-center gap-1.5 text-xs font-bold text-ink" title="Серія правильних відповідей">
+                    <span class="ios-emoji-slot inline-flex items-center justify-center" data-emoji="🔥" data-size="16"></span>
+                    <span id="streakVal">0</span>
+                </div>
+
+                <div class="bg-cream border border-borderLine px-3 py-1.5 rounded-[12px] flex items-center gap-1.5 text-xs font-bold text-olive" title="Накопичений досвід">
+                    <span class="ios-emoji-slot inline-flex items-center justify-center" data-emoji="✨" data-size="15"></span>
+                    <span class="text-[10px] uppercase tracking-wider text-muted font-semibold">XP</span>
+                    <span id="xpVal">0</span>
+                </div>
+
+                <div class="flex items-center gap-1.5 bg-olive text-cream px-2.5 sm:px-3 py-1.5 rounded-[12px] text-xs font-semibold">
+                    <span id="headerRankEmoji" class="inline-flex items-center justify-center"></span>
+                    <span id="headerRankLabel" class="hidden sm:inline">Джура</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ОСНОВНИЙ КОНТЕЙНЕР -->
+    <main class="flex-grow max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-9">
+
+        <!-- =====================================================================
+             ЕКРАН 1: ГОЛОВНЕ МЕНЮ
+             ===================================================================== -->
+        <section id="viewMenu" class="animate-reveal space-y-7">
+            <div class="editorial-card p-6 sm:p-8 text-center space-y-4">
+                <div class="inline-flex items-center gap-2 bg-burgundy/10 text-burgundy px-3.5 py-1 rounded-full text-xs font-bold tracking-wide">
+                    <span class="ios-emoji-slot inline-flex items-center justify-center" data-emoji="✨" data-size="14"></span>
+                    <span>6 режимів • 100+ завдань формату НМТ</span>
+                </div>
+                <h2 class="text-2xl sm:text-3xl md:text-4xl font-extrabold text-olive tracking-tight leading-tight">
+                    Русь-Україна (Київська держава)
+                </h2>
+
+                <div class="pt-2 flex flex-wrap items-center justify-center gap-3">
+                    <div class="bg-olive text-cream px-4 py-2.5 rounded-[14px] flex items-center gap-2.5">
+                        <span id="menuRankEmoji" class="inline-flex items-center justify-center"></span>
+                        <div class="text-left">
+                            <div class="text-[10px] uppercase tracking-widest text-cream/70 font-semibold">Ваш ранг</div>
+                            <div id="menuRankLabel" class="text-xs sm:text-sm font-bold">Джура</div>
+                        </div>
+                    </div>
+
+                    <div class="bg-parchment border border-borderLine px-4 py-2.5 rounded-[14px] text-left">
+                        <div class="text-[10px] uppercase tracking-widest text-muted font-semibold">Вивчено флеш-карток</div>
+                        <div class="text-xs sm:text-sm font-bold text-olive">
+                            <span id="menuLearnedVal" class="text-burgundy">0</span> з 20 маркерів
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Сітка 6 режимів -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+                <button onclick="launchMode('quotes')" class="editorial-card interactive-card text-left p-6 flex flex-col justify-between group">
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="w-11 h-11 rounded-[14px] bg-parchment border border-borderLine flex items-center justify-center">
+                                <span class="ios-emoji-slot inline-flex items-center justify-center" data-emoji="📜" data-size="24"></span>
+                            </span>
+                            <span class="text-xs font-bold text-burgundy bg-burgundy/10 px-3 py-1 rounded-full">22 завдання</span>
+                        </div>
+                        <h3 class="text-lg font-extrabold text-olive group-hover:text-burgundy transition-colors flex items-center gap-2">
+                            <span class="ios-emoji-slot inline-flex items-center justify-center" data-emoji="📜" data-size="20"></span>
+                            <span>Літописні цитати НМТ</span>
+                        </h3>
+                        <p class="text-xs sm:text-sm text-muted leading-relaxed">
+                            Обов'язкові уривки з «Повісті минулих літ» та «Слова о полку Ігоревім» із підсвіченими словами-маркерами та детальними поясненнями.
+                        </p>
+                    </div>
+                    <div class="mt-5 pt-3.5 border-t border-borderLine flex items-center justify-between text-xs font-bold text-olive">
+                        <span>+15 XP за правильну відповідь</span>
+                        <span class="group-hover:translate-x-1 transition-transform">Розпочати →</span>
+                    </div>
+                </button>
+
+                <button onclick="launchMode('rulers')" class="editorial-card interactive-card text-left p-6 flex flex-col justify-between group">
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="w-11 h-11 rounded-[14px] bg-parchment border border-borderLine flex items-center justify-center">
+                                <span class="ios-emoji-slot inline-flex items-center justify-center" data-emoji="👑" data-size="24"></span>
+                            </span>
+                            <span class="text-xs font-bold text-olive bg-olive/10 px-3 py-1 rounded-full">20 завдань</span>
+                        </div>
+                        <h3 class="text-lg font-extrabold text-olive group-hover:text-burgundy transition-colors flex items-center gap-2">
+                            <span class="ios-emoji-slot inline-flex items-center justify-center" data-emoji="👑" data-size="20"></span>
+                            <span>Бліц: Князі та постаті</span>
+                        </h3>
+                        <p class="text-xs sm:text-sm text-muted leading-relaxed">
+                            Усі обов'язкові постаті Теми 3: Аскольд і Дір, Олег, Ігор, Ольга, Святослав, Володимир Великий, Ярослав Мудрий, Іларіон, Ярославичі, Мономах, Мстислав Великий, Агапіт, Нестор, Ігор Святославич.
+                        </p>
+                    </div>
+                    <div class="mt-5 pt-3.5 border-t border-borderLine flex items-center justify-between text-xs font-bold text-olive">
+                        <span>+15 XP за постать</span>
+                        <span class="group-hover:translate-x-1 transition-transform">Розпочати →</span>
+                    </div>
+                </button>
+
+                <button onclick="launchMode('culture')" class="editorial-card interactive-card text-left p-6 flex flex-col justify-between group">
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="w-11 h-11 rounded-[14px] bg-parchment border border-borderLine flex items-center justify-center">
+                                <span class="ios-emoji-slot inline-flex items-center justify-center" data-emoji="🏛️" data-size="24"></span>
+                            </span>
+                            <span class="text-xs font-bold text-burgundy bg-burgundy/10 px-3 py-1 rounded-full">14 пам'яток • Фото</span>
+                        </div>
+                        <h3 class="text-lg font-extrabold text-olive group-hover:text-burgundy transition-colors flex items-center gap-2">
+                            <span class="ios-emoji-slot inline-flex items-center justify-center" data-emoji="🏛️" data-size="20"></span>
+                            <span>Культура та пам'ятки НМТ</span>
+                        </h3>
+                        <p class="text-xs sm:text-sm text-muted leading-relaxed">
+                            Усі 14 візуальних пам'яток програми НМТ з реальними фотографіями та збільшенням: собори Києва й Чернігова, Золоті ворота, мозаїки Оранти та Христа Вседержителя, родина Святослава з Ізборника, ікони та Збруцький ідол.
+                        </p>
+                    </div>
+                    <div class="mt-5 pt-3.5 border-t border-borderLine flex items-center justify-between text-xs font-bold text-olive">
+                        <span>+20 XP за пам'ятку</span>
+                        <span class="group-hover:translate-x-1 transition-transform">Розпочати →</span>
+                    </div>
+                </button>
+
+                <button onclick="launchMode('terms')" class="editorial-card interactive-card text-left p-6 flex flex-col justify-between group">
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="w-11 h-11 rounded-[14px] bg-parchment border border-borderLine flex items-center justify-center">
+                                <span class="ios-emoji-slot inline-flex items-center justify-center" data-emoji="🧭" data-size="24"></span>
+                            </span>
+                            <span class="text-xs font-bold text-olive bg-olive/10 px-3 py-1 rounded-full">14 завдань</span>
+                        </div>
+                        <h3 class="text-lg font-extrabold text-olive group-hover:text-burgundy transition-colors flex items-center gap-2">
+                            <span class="ios-emoji-slot inline-flex items-center justify-center" data-emoji="🧭" data-size="20"></span>
+                            <span>Терміни, стани та картографія</span>
+                        </h3>
+                        <p class="text-xs sm:text-sm text-muted leading-relaxed">
+                            Поняття програми НМТ: полюддя, погости, уроки, «шлях із варягів у греки», «Руська правда», вотчина, смерди, закупи, рядовичі, ізгої, віче, бояри, баскаки та ярлик.
+                        </p>
+                    </div>
+                    <div class="mt-5 pt-3.5 border-t border-borderLine flex items-center justify-between text-xs font-bold text-olive">
+                        <span>+15 XP за поняття</span>
+                        <span class="group-hover:translate-x-1 transition-transform">Розпочати →</span>
+                    </div>
+                </button>
+
+                <button onclick="launchMode('chrono')" class="editorial-card interactive-card text-left p-6 flex flex-col justify-between group">
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="w-11 h-11 rounded-[14px] bg-parchment border border-borderLine flex items-center justify-center">
+                                <span class="ios-emoji-slot inline-flex items-center justify-center" data-emoji="⏳" data-size="24"></span>
+                            </span>
+                            <span class="text-xs font-bold text-burgundy bg-burgundy/10 px-3 py-1 rounded-full">10 раундів • 40 подій</span>
+                        </div>
+                        <h3 class="text-lg font-extrabold text-olive group-hover:text-burgundy transition-colors flex items-center gap-2">
+                            <span class="ios-emoji-slot inline-flex items-center justify-center" data-emoji="⏳" data-size="20"></span>
+                            <span>Хронологічний батл</span>
+                        </h3>
+                        <p class="text-xs sm:text-sm text-muted leading-relaxed">
+                            Встановлення хронологічної послідовності подій IX — першої половини XIII ст. у форматі завдань НМТ кліком по картках.
+                        </p>
+                    </div>
+                    <div class="mt-5 pt-3.5 border-t border-borderLine flex items-center justify-between text-xs font-bold text-olive">
+                        <span>+30 XP за раунд</span>
+                        <span class="group-hover:translate-x-1 transition-transform">Розпочати →</span>
+                    </div>
+                </button>
+
+                <button onclick="launchMode('flashcards')" class="editorial-card interactive-card text-left p-6 flex flex-col justify-between group">
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="w-11 h-11 rounded-[14px] bg-parchment border border-borderLine flex items-center justify-center">
+                                <span class="ios-emoji-slot inline-flex items-center justify-center" data-emoji="🗂️" data-size="24"></span>
+                            </span>
+                            <span class="text-xs font-bold text-olive bg-olive/10 px-3 py-1 rounded-full">20 карток</span>
+                        </div>
+                        <h3 class="text-lg font-extrabold text-olive group-hover:text-burgundy transition-colors flex items-center gap-2">
+                            <span class="ios-emoji-slot inline-flex items-center justify-center" data-emoji="🗂️" data-size="20"></span>
+                            <span>Флеш-картки пам'яті</span>
+                        </h3>
+                        <p class="text-xs sm:text-sm text-muted leading-relaxed">
+                            Двосторонні картки з фільтрами за темами (Дати, Князі, Культура, Терміни) та відстеженням вивчених маркерів.
+                        </p>
+                    </div>
+                    <div class="mt-5 pt-3.5 border-t border-borderLine flex items-center justify-between text-xs font-bold text-olive">
+                        <span>+10 XP за нову картку</span>
+                        <span class="group-hover:translate-x-1 transition-transform">Відкрити колоду →</span>
+                    </div>
+                </button>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             ЕКРАН 2: УНІВЕРСАЛЬНИЙ КВІЗ
+             ===================================================================== -->
+        <section id="viewQuiz" class="hidden animate-reveal max-w-3xl mx-auto space-y-5">
+            <div class="editorial-card p-4 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span id="quizHeaderLabel" class="font-extrabold text-olive text-sm sm:text-base flex items-center gap-2"></span>
+                    <div class="flex items-center gap-2">
+                        <button onclick="reshuffleActiveQuiz()" class="btn-editorial bg-parchment hover:bg-borderLine/60 text-olive text-xs font-bold px-3 py-1.5 flex items-center gap-1.5" title="Перемішати питання">
+                            <span class="ios-emoji-slot inline-flex items-center justify-center" data-emoji="🔀" data-size="14"></span>
+                            <span>Перемішати</span>
+                        </button>
+                        <span id="quizStepCounter" class="bg-burgundy text-cream text-xs font-bold px-3 py-1 rounded-full">1 / 22</span>
+                    </div>
+                </div>
+                <div class="w-full bg-parchment h-2 rounded-full overflow-hidden">
+                    <div id="quizProgressFill" class="bg-olive h-full transition-all duration-300 rounded-full" style="width: 5%"></div>
+                </div>
+            </div>
+
+            <div id="quizQuestionCard"></div>
+            <div id="quizOptionsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+            <div id="quizExplanationPanel" class="hidden rounded-[18px] p-5 border animate-reveal">
+                <div class="flex items-start gap-3.5">
+                    <span id="expIcon" class="shrink-0 mt-0.5 inline-flex items-center justify-center"></span>
+                    <div class="flex-1 space-y-1">
+                        <h4 id="expTitle" class="font-extrabold text-sm sm:text-base"></h4>
+                        <p id="expBody" class="text-xs sm:text-sm leading-relaxed opacity-95"></p>
+                    </div>
+                </div>
+                <div class="mt-4 flex flex-wrap items-center justify-between gap-2">
+                    <span class="text-[11px] opacity-70 hidden sm:inline">Підказка: натисніть Enter або Пробіл для продовження</span>
+                    <button id="quizContinueBtn" onclick="advanceQuiz()" class="btn-editorial bg-olive hover:bg-oliveHover text-cream font-bold text-xs sm:text-sm px-6 py-3 flex items-center gap-2 ml-auto">
+                        <span>Продовжити</span>
+                        <span>→</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             ЕКРАН 3: ХРОНОЛОГІЧНИЙ БАТЛ (10 РАУНДІВ × 4 ПОДІЇ)
+             ===================================================================== -->
+        <section id="viewChrono" class="hidden animate-reveal max-w-3xl mx-auto space-y-5">
+            <div class="editorial-card p-4 sm:p-5 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                    <h2 class="font-extrabold text-olive text-base sm:text-lg flex items-center gap-2">
+                        <span class="ios-emoji-slot inline-flex items-center justify-center" data-emoji="⏳" data-size="20"></span>
+                        <span>Хронологічний батл</span>
+                    </h2>
+                    <p id="chronoSubtitle" class="text-xs sm:text-sm font-semibold text-burgundy mt-0.5">Раунд 1: Витоки та перші князі</p>
+                </div>
+                <span id="chronoRoundCounter" class="bg-olive text-cream text-xs font-bold px-3.5 py-1.5 rounded-full">1 / 10</span>
+            </div>
+
+            <div class="editorial-card p-4 sm:p-6 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-muted bg-parchment px-3.5 py-2.5 rounded-[14px] border border-borderLine">
+                    <span>Натискайте на події по черзі від <b>найдавнішої (1)</b> до <b>найпізнішої (4)</b>. Щоб скасувати вибір — натисніть на вже вибраний пункт:</span>
+                    <button id="chronoClearBtn" onclick="clearChronoSelection()" class="btn-editorial text-burgundy font-bold underline px-2 shrink-0">
+                        Очистити
+                    </button>
+                </div>
+
+                <div id="chronoEventsList" class="space-y-2.5"></div>
+            </div>
+
+            <div id="chronoResultBanner" class="hidden rounded-[18px] p-5 border animate-reveal">
+                <div class="flex items-start gap-3">
+                    <span id="chronoBannerIcon" class="shrink-0 mt-0.5 inline-flex items-center justify-center"></span>
+                    <div>
+                        <h4 id="chronoBannerTitle" class="font-extrabold text-sm sm:text-base"></h4>
+                        <p id="chronoBannerDesc" class="text-xs sm:text-sm mt-1 leading-relaxed opacity-95"></p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <button onclick="goHome()" class="btn-editorial bg-cream border border-borderLine text-olive font-bold text-xs sm:text-sm px-4 py-3">
+                    ← На головну
+                </button>
+                <button id="chronoSubmitBtn" onclick="evaluateChronology()" disabled class="btn-editorial bg-burgundy hover:bg-burgundyHover disabled:opacity-40 disabled:cursor-not-allowed text-cream font-bold text-xs sm:text-sm px-6 py-3.5">
+                    Перевірити порядок (0/4)
+                </button>
+                <button id="chronoNextBtn" onclick="advanceChrono()" class="hidden btn-editorial bg-olive hover:bg-oliveHover text-cream font-bold text-xs sm:text-sm px-6 py-3.5 flex items-center gap-2">
+                    <span>Наступний раунд →</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             ЕКРАН 4: ФЛЕШ-КАРТКИ ПАМ'ЯТІ (20 КАРТОК)
+             ===================================================================== -->
+        <section id="viewFlashcards" class="hidden animate-reveal max-w-2xl mx-auto space-y-5">
+            <div class="editorial-card p-4 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="font-extrabold text-olive text-sm sm:text-base flex items-center gap-2">
+                        <span class="ios-emoji-slot inline-flex items-center justify-center" data-emoji="🗂️" data-size="19"></span>
+                        <span>Флеш-картки пам'яті</span>
+                    </span>
+                    <span id="flashPositionBadge" class="bg-burgundy text-cream text-xs font-bold px-3 py-1 rounded-full">1 / 20</span>
+                </div>
+
+                <!-- Фільтр за категоріями -->
+                <div class="flex flex-wrap gap-1.5">
+                    <button onclick="setFlashFilter('all')" data-f="all" class="f-tab btn-editorial bg-olive text-cream text-xs font-bold px-3 py-1.5">
+                        Усі (20)
+                    </button>
+                    <button onclick="setFlashFilter('dates')" data-f="dates" class="f-tab btn-editorial bg-parchment text-olive text-xs font-bold px-3 py-1.5">
+                        Дати
+                    </button>
+                    <button onclick="setFlashFilter('princes')" data-f="princes" class="f-tab btn-editorial bg-parchment text-olive text-xs font-bold px-3 py-1.5">
+                        Князі
+                    </button>
+                    <button onclick="setFlashFilter('culture')" data-f="culture" class="f-tab btn-editorial bg-parchment text-olive text-xs font-bold px-3 py-1.5">
+                        Культура
+                    </button>
+                    <button onclick="setFlashFilter('terms')" data-f="terms" class="f-tab btn-editorial bg-parchment text-olive text-xs font-bold px-3 py-1.5">
+                        Терміни
+                    </button>
+                </div>
+
+                <!-- Прогрес вивчення -->
+                <div class="space-y-1">
+                    <div class="flex justify-between text-[11px] font-semibold text-muted">
+                        <span>Прогрес колоди</span>
+                        <span id="flashMasteryLabel">0 / 20 вивчено</span>
+                    </div>
+                    <div class="w-full bg-parchment h-2 rounded-full overflow-hidden">
+                        <div id="flashMasteryBar" class="bg-olive h-full transition-all duration-300 rounded-full" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Двостороння інтерактивна картка -->
+            <div onclick="flipFlashCard()" class="cursor-pointer select-none">
+                <!-- Лицьова сторона -->
+                <div id="flashFrontSide" class="editorial-card p-6 sm:p-9 min-h-[290px] sm:min-h-[320px] flex flex-col justify-between text-center animate-reveal">
+                    <div class="flex items-center justify-between">
+                        <span id="flashTagBadge" class="bg-burgundy/10 text-burgundy text-[11px] font-bold px-3 py-1 rounded-full uppercase tracking-wider">
+                            Дата
+                        </span>
+                        <span id="flashStatusTag" class="text-xs font-semibold text-muted inline-flex items-center gap-1"></span>
+                    </div>
+
+                    <div class="my-auto py-6 space-y-2">
+                        <h3 id="flashFrontTitle" class="text-2xl sm:text-3xl font-extrabold text-olive leading-snug">
+                            882 рік
+                        </h3>
+                        <p id="flashFrontSub" class="text-xs sm:text-sm text-muted font-medium">
+                            Об'єднання Північної та Південної Русі
+                        </p>
+                    </div>
+
+                    <div class="text-xs font-bold text-burgundy/80">
+                        Натисніть на картку, щоб переглянути відповідь ↻
+                    </div>
+                </div>
+
+                <!-- Зворотна сторона -->
+                <div id="flashBackSide" class="hidden bg-olive text-cream border border-olive rounded-[20px] p-6 sm:p-9 min-h-[290px] sm:min-h-[320px] flex-col justify-between shadow-lg animate-reveal">
+                    <div class="flex items-center justify-between border-b border-cream/20 pb-3">
+                        <span class="text-[11px] font-bold uppercase tracking-widest text-cream/75">Пояснення до НМТ</span>
+                        <span class="text-xs font-bold text-cream/90">Натисніть, щоб повернути ↺</span>
+                    </div>
+
+                    <div class="my-auto py-4 space-y-4">
+                        <p id="flashBackDef" class="text-sm sm:text-base leading-relaxed font-medium text-cream">
+                            Опис події...
+                        </p>
+                        <div class="bg-oliveHover/80 border border-cream/15 p-3.5 rounded-[14px]">
+                            <div class="text-[10px] uppercase tracking-wider font-bold text-cream/70 mb-1">Маркер на тесті:</div>
+                            <p id="flashBackMarker" class="text-xs sm:text-sm italic text-cream/95">
+                                Ключова підказка...
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Кнопки навігації колодою -->
+            <div class="flex flex-wrap items-center justify-center gap-2">
+                <button onclick="prevFlashCard()" class="btn-editorial bg-cream border border-borderLine text-olive font-bold text-xs sm:text-sm px-4 py-3">
+                    ← Назад
+                </button>
+                <button onclick="markFlashCard(false)" class="btn-editorial bg-parchment border border-borderLine text-burgundy font-bold text-xs sm:text-sm px-4 py-3 flex items-center gap-1.5">
+                    <span class="ios-emoji-slot inline-flex items-center justify-center" data-emoji="🔄" data-size="14"></span>
+                    <span>Повторити</span>
+                </button>
+                <button onclick="markFlashCard(true)" class="btn-editorial bg-olive hover:bg-oliveHover text-cream font-bold text-xs sm:text-sm px-5 py-3 flex items-center gap-1.5">
+                    <span class="ios-emoji-slot inline-flex items-center justify-center" data-emoji="✅" data-size="15"></span>
+                    <span>Вивчено</span>
+                </button>
+                <button onclick="nextFlashCard()" class="btn-editorial bg-cream border border-borderLine text-olive font-bold text-xs sm:text-sm px-4 py-3">
+                    Далі →
+                </button>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             ЕКРАН 5: ФІНАЛЬНІ РЕЗУЛЬТАТИ ТА РОБОТА НАД ПОМИЛКАМИ
+             ===================================================================== -->
+        <section id="viewResults" class="hidden animate-reveal max-w-2xl mx-auto">
+            <div class="editorial-card p-6 sm:p-9 text-center space-y-6">
+                <div id="resTrophy" class="flex justify-center"></div>
+
+                <div class="space-y-1.5">
+                    <span class="inline-block bg-burgundy/10 text-burgundy text-xs font-bold px-3.5 py-1 rounded-full">
+                        Підсумок сесії НМТ
+                    </span>
+                    <h2 id="resTitle" class="text-2xl sm:text-3xl font-extrabold text-olive">
+                        Блискучий результат!
+                    </h2>
+                </div>
+
+                <div class="grid grid-cols-3 gap-3 max-w-md mx-auto">
+                    <div class="bg-parchment border border-borderLine p-3.5 rounded-[16px]">
+                        <div class="text-[10px] uppercase tracking-wider text-muted font-bold">Точність</div>
+                        <div id="resAccuracy" class="text-xl sm:text-2xl font-extrabold text-olive mt-0.5">100%</div>
+                    </div>
+                    <div class="bg-parchment border border-borderLine p-3.5 rounded-[16px]">
+                        <div class="text-[10px] uppercase tracking-wider text-muted font-bold">Оцінка НМТ</div>
+                        <div id="resNmt" class="text-xl sm:text-2xl font-extrabold text-burgundy mt-0.5">200</div>
+                    </div>
+                    <div class="bg-parchment border border-borderLine p-3.5 rounded-[16px]">
+                        <div class="text-[10px] uppercase tracking-wider text-muted font-bold">Здобуто XP</div>
+                        <div id="resXp" class="text-xl sm:text-2xl font-extrabold text-olive mt-0.5">+150</div>
+                    </div>
+                </div>
+
+                <div class="inline-flex items-center gap-3 bg-olive text-cream px-5 py-3 rounded-[16px]">
+                    <span id="resRankEmoji" class="inline-flex items-center justify-center"></span>
+                    <div class="text-left">
+                        <div class="text-[10px] uppercase tracking-widest text-cream/70 font-semibold">Актуальний ранг</div>
+                        <div id="resRankName" class="text-sm font-bold">Великий князь Київський</div>
+                    </div>
+                </div>
+
+                <div id="resMistakesBox" class="hidden text-left bg-parchment border border-borderLine rounded-[18px] p-5 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h3 class="text-xs sm:text-sm font-extrabold text-burgundy flex items-center gap-1.5">
+                            <span class="ios-emoji-slot inline-flex items-center justify-center" data-emoji="🎯" data-size="16"></span>
+                            <span>Помилки для закріплення:</span>
+                        </h3>
+                        <button onclick="practiceMistakes()" class="btn-editorial bg-burgundy hover:bg-burgundyHover text-cream text-xs font-bold px-3.5 py-2 flex items-center gap-1.5">
+                            <span class="ios-emoji-slot inline-flex items-center justify-center" data-emoji="🎯" data-size="14"></span>
+                            <span>Відпрацювати помилки</span>
+                        </button>
+                    </div>
+                    <ul id="resMistakesList" class="space-y-2 text-xs max-h-56 overflow-y-auto pr-1"></ul>
+                </div>
+
+                <div class="flex flex-wrap justify-center gap-3 pt-2">
+                    <button id="resRepeatBtn" class="btn-editorial bg-burgundy hover:bg-burgundyHover text-cream font-bold text-xs sm:text-sm px-6 py-3.5">
+                        Пройти режим ще раз
+                    </button>
+                    <button onclick="goHome()" class="btn-editorial bg-olive hover:bg-oliveHover text-cream font-bold text-xs sm:text-sm px-6 py-3.5">
+                        Повернутися до меню
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- МОДАЛЬНЕ ВІКНО ЗБІЛЬШЕННЯ ФОТО ПАМ'ЯТКИ -->
+    <div id="photoLightbox" onclick="closePhotoModal(event)" class="hidden fixed inset-0 z-50 bg-ink/85 backdrop-blur-xs p-4 flex items-center justify-center animate-reveal">
+        <div onclick="event.stopPropagation()" class="bg-cream border border-borderLine rounded-[22px] max-w-3xl w-full overflow-hidden shadow-2xl">
+            <div class="flex items-center justify-between px-5 py-3.5 border-b border-borderLine bg-parchment">
+                <span id="lightboxCaption" class="text-xs sm:text-sm font-extrabold text-olive">Пам'ятка культури Русі-України</span>
+                <button onclick="closePhotoModal()" class="btn-editorial bg-cream hover:bg-burgundy hover:text-cream text-olive border border-borderLine px-3 py-1 text-xs font-bold">
+                    ✕ Закрити
+                </button>
+            </div>
+            <div class="p-4 sm:p-6 bg-cream flex items-center justify-center max-h-[78vh] overflow-auto">
+                <img id="lightboxImg" src="" alt="Збільшене зображення пам'ятки" class="max-w-full max-h-[68vh] rounded-[14px] object-contain border border-borderLine shadow-sm" />
+            </div>
+        </div>
+    </div>
+
+    <!-- ПІДВАЛ -->
+    <footer class="border-t border-borderLine py-5 px-4 text-center text-xs text-muted">
+        <p class="font-medium">
+            <span class="font-bold text-olive">@hist.viktoria</span> • Підготовка до НМТ з історії України • Русь-Україна (IX — перша пол. XIII ст.)
+        </p>
+    </footer>
+
+    <!-- =========================================================================
+         JAVASCRIPT: ЗАВДАННЯ ТЕМИ 3 НМТ + ОБ'ЄМНІ 3D SVG-ЕМОДЗІ У СТИЛІ APPLE iOS
+         ========================================================================= -->
+    <script>
+        /* -------------------------------------------------------------------------
+           0. РЕНДЕРЕР ОБ'ЄМНИХ 3D SVG-ЕМОДЗІ У СТИЛІ APPLE iOS
+           ------------------------------------------------------------------------- */
+        const APPLE_EMOJI_SVG = {
+            '📜': `<svg viewBox="0 0 64 64" width="{s}" height="{s}" class="inline-block shrink-0" style="vertical-align:-0.18em;filter:drop-shadow(0 2px 3px rgba(42,36,28,.16))"><defs><linearGradient id="ae_sc1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FFFDF7"/><stop offset="55%" stop-color="#F4E2BE"/><stop offset="100%" stop-color="#D7B47A"/></linearGradient><linearGradient id="ae_sc2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#DFC08A"/><stop offset="100%" stop-color="#A87F46"/></linearGradient></defs><rect x="13" y="8" width="40" height="48" rx="6" fill="url(#ae_sc1)" stroke="#B78F52" stroke-width="1.5"/><rect x="8" y="6" width="46" height="8" rx="4" fill="url(#ae_sc2)"/><rect x="10" y="50" width="46" height="8" rx="4" fill="url(#ae_sc2)"/><path d="M21 22h22M21 29h22M21 36h15" stroke="#8C6239" stroke-width="2.6" stroke-linecap="round"/><circle cx="44" cy="43" r="5" fill="#9E2A2B"/><path d="M42 47l-2 6 4-2 4 2-2-6" fill="#7A1C1D"/></svg>`,
+            '👑': `<svg viewBox="0 0 64 64" width="{s}" height="{s}" class="inline-block shrink-0" style="vertical-align:-0.18em;filter:drop-shadow(0 2px 4px rgba(130,90,10,.22))"><defs><linearGradient id="ae_cr" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FFE97D"/><stop offset="50%" stop-color="#F7B529"/><stop offset="100%" stop-color="#C97E0B"/></linearGradient></defs><path d="M9 46L6 20l15 11 11-17 11 17 15-11-3 26H9z" fill="url(#ae_cr)" stroke="#B56E06" stroke-width="1.5" stroke-linejoin="round"/><rect x="9" y="45" width="46" height="8" rx="4" fill="#D98A0C"/><circle cx="6" cy="18" r="3.5" fill="#FFE875"/><circle cx="32" cy="12" r="4" fill="#FFE875"/><circle cx="58" cy="18" r="3.5" fill="#FFE875"/><circle cx="32" cy="36" r="4" fill="#C92A3E"/><circle cx="20" cy="38" r="3" fill="#2A7B9B"/><circle cx="44" cy="38" r="3" fill="#2E7D4B"/></svg>`,
+            '🏛️': `<svg viewBox="0 0 64 64" width="{s}" height="{s}" class="inline-block shrink-0" style="vertical-align:-0.18em;filter:drop-shadow(0 2px 3px rgba(42,36,28,.16))"><defs><linearGradient id="ae_st" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FFFFFF"/><stop offset="60%" stop-color="#ECE6DA"/><stop offset="100%" stop-color="#C8BFA8"/></linearGradient></defs><polygon points="32,7 7,22 57,22" fill="url(#ae_st)" stroke="#A79D86" stroke-width="1.4" stroke-linejoin="round"/><rect x="10" y="22" width="44" height="4" rx="1.5" fill="#D5CCB6"/><rect x="14" y="26" width="5" height="23" rx="1.5" fill="url(#ae_st)"/><rect x="24" y="26" width="5" height="23" rx="1.5" fill="url(#ae_st)"/><rect x="35" y="26" width="5" height="23" rx="1.5" fill="url(#ae_st)"/><rect x="45" y="26" width="5" height="23" rx="1.5" fill="url(#ae_st)"/><rect x="9" y="49" width="46" height="4" rx="1.5" fill="#D5CCB6"/><rect x="6" y="53" width="52" height="5" rx="2" fill="#B5AB94"/></svg>`,
+            '🧭': `<svg viewBox="0 0 64 64" width="{s}" height="{s}" class="inline-block shrink-0" style="vertical-align:-0.18em;filter:drop-shadow(0 2px 3px rgba(42,36,28,.18))"><defs><linearGradient id="ae_cp" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FFE082"/><stop offset="50%" stop-color="#D49B35"/><stop offset="100%" stop-color="#8F6014"/></linearGradient></defs><circle cx="32" cy="32" r="26" fill="url(#ae_cp)"/><circle cx="32" cy="32" r="20" fill="#FFFDF8" stroke="#B78B38" stroke-width="1.5"/><polygon points="32,15 37,32 32,35 27,32" fill="#D63638"/><polygon points="32,49 37,32 32,29 27,32" fill="#3B5998"/><circle cx="32" cy="32" r="3" fill="#E5B143"/></svg>`,
+            '⏳': `<svg viewBox="0 0 64 64" width="{s}" height="{s}" class="inline-block shrink-0" style="vertical-align:-0.18em;filter:drop-shadow(0 2px 3px rgba(42,36,28,.16))"><defs><linearGradient id="ae_gl" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#E3F4FC"/><stop offset="50%" stop-color="#FFFFFF"/><stop offset="100%" stop-color="#CBE6F5"/></linearGradient><linearGradient id="ae_sd" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#F7C568"/><stop offset="100%" stop-color="#C88728"/></linearGradient></defs><path d="M16 10h32c0 12-10 18-13 22 3 4 13 10 13 22H16c0-12 10-18 13-22-3-4-13-10-13-22z" fill="url(#ae_gl)" stroke="#89B4CC" stroke-width="1.6"/><path d="M21 20h22c-2 6-8 9-11 11-3-2-9-5-11-11z" fill="url(#ae_sd)"/><path d="M18 52h28c-2-8-9-11-14-14-5 3-12 6-14 14z" fill="url(#ae_sd)"/><rect x="12" y="6" width="40" height="5" rx="2.5" fill="#9E6B3B"/><rect x="12" y="53" width="40" height="5" rx="2.5" fill="#9E6B3B"/></svg>`,
+            '🗂️': `<svg viewBox="0 0 64 64" width="{s}" height="{s}" class="inline-block shrink-0" style="vertical-align:-0.18em;filter:drop-shadow(0 2px 3px rgba(42,36,28,.16))"><defs><linearGradient id="ae_fd" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FFE07D"/><stop offset="100%" stop-color="#E5A124"/></linearGradient></defs><rect x="12" y="10" width="40" height="36" rx="5" fill="#FFFDF9" stroke="#D5CCB8" stroke-width="1.5"/><rect x="16" y="14" width="16" height="5" rx="2" fill="#6E2B36"/><rect x="10" y="17" width="44" height="33" rx="5" fill="#F6EFE0" stroke="#CFC4AE" stroke-width="1.5"/><rect x="24" y="13" width="16" height="5" rx="2" fill="#274031"/><path d="M7 24h50a4 4 0 0 1 4 4v23a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5V28a4 4 0 0 1 4-4z" fill="url(#ae_fd)" stroke="#C98816" stroke-width="1.4"/></svg>`,
+            '🔥': `<svg viewBox="0 0 64 64" width="{s}" height="{s}" class="inline-block shrink-0" style="vertical-align:-0.18em;filter:drop-shadow(0 2px 4px rgba(235,85,20,.25))"><defs><linearGradient id="ae_fl1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FF9E2C"/><stop offset="55%" stop-color="#F7541E"/><stop offset="100%" stop-color="#C81E1E"/></linearGradient><linearGradient id="ae_fl2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FFF275"/><stop offset="100%" stop-color="#FF9F1C"/></linearGradient></defs><path d="M33 6c3 11-5 16-5 24 0 4 3 7 6 7 4 0 7-4 6-10 7 6 12 14 12 22 0 11-9 19-20 19S12 60 12 49c0-11 8-20 15-27 3-3 5-9 6-16z" fill="url(#ae_fl1)"/><path d="M32 30c3 5-1 9-1 13 0 3 2 5 5 5s5-2 5-6c3 3 5 7 5 11 0 6-5 11-12 11s-12-5-12-11c0-6 5-11 10-23z" fill="url(#ae_fl2)"/></svg>`,
+            '✨': `<svg viewBox="0 0 64 64" width="{s}" height="{s}" class="inline-block shrink-0" style="vertical-align:-0.18em;filter:drop-shadow(0 1px 3px rgba(235,175,20,.25))"><defs><linearGradient id="ae_sp" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FFF58C"/><stop offset="55%" stop-color="#FFC82C"/><stop offset="100%" stop-color="#E59400"/></linearGradient></defs><path d="M26 7l5 16 16 5-16 5-5 16-5-16-16-5 16-5 5-16z" fill="url(#ae_sp)"/><path d="M49 35l3 8 8 3-8 3-3 8-3-8-8-3 8-3 3-8z" fill="url(#ae_sp)"/><path d="M48 10l2 5 5 2-5 2-2 5-2-5-5-2 5-2 2-5z" fill="url(#ae_sp)"/></svg>`,
+            '🏆': `<svg viewBox="0 0 64 64" width="{s}" height="{s}" class="inline-block shrink-0" style="vertical-align:-0.18em;filter:drop-shadow(0 3px 5px rgba(180,120,10,.25))"><defs><linearGradient id="ae_tr" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FFF08A"/><stop offset="50%" stop-color="#F7B728"/><stop offset="100%" stop-color="#C47B08"/></linearGradient></defs><path d="M18 14H9c0 12 6 19 14 20v-5c-5-1-8-6-8-11h3v-4zm28 0h9c0 12-6 19-14 20v-5c5-1 8-6 8-11h-3v-4z" fill="#E09612"/><path d="M17 10h30v17c0 10-7 17-15 17s-15-7-15-17V10z" fill="url(#ae_tr)" stroke="#BA7306" stroke-width="1.4"/><rect x="28" y="43" width="8" height="9" fill="#D4880C"/><rect x="20" y="51" width="24" height="6" rx="3" fill="#7A4419"/><path d="M32 17l2.5 5 5.5.8-4 3.9.9 5.5-4.9-2.6-4.9 2.6.9-5.5-4-3.9 5.5-.8z" fill="#FFFDF0"/></svg>`,
+            '✅': `<svg viewBox="0 0 64 64" width="{s}" height="{s}" class="inline-block shrink-0" style="vertical-align:-0.18em;filter:drop-shadow(0 2px 3px rgba(34,139,68,.2))"><defs><linearGradient id="ae_ok" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#5CE07D"/><stop offset="100%" stop-color="#239B47"/></linearGradient></defs><rect x="6" y="6" width="52" height="52" rx="14" fill="url(#ae_ok)"/><path d="M19 33l9 9 18-20" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+            '❌': `<svg viewBox="0 0 64 64" width="{s}" height="{s}" class="inline-block shrink-0" style="vertical-align:-0.18em;filter:drop-shadow(0 2px 3px rgba(180,35,45,.2))"><defs><linearGradient id="ae_no" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FF6B6B"/><stop offset="100%" stop-color="#C92A3E"/></linearGradient></defs><rect x="6" y="6" width="52" height="52" rx="14" fill="url(#ae_no)"/><path d="M21 21l22 22M43 21L21 43" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/></svg>`,
+            '🎯': `<svg viewBox="0 0 64 64" width="{s}" height="{s}" class="inline-block shrink-0" style="vertical-align:-0.18em;filter:drop-shadow(0 2px 3px rgba(180,35,45,.2))"><circle cx="32" cy="32" r="25" fill="#E63946"/><circle cx="32" cy="32" r="18" fill="#FFFFFF"/><circle cx="32" cy="32" r="11" fill="#E63946"/><circle cx="32" cy="32" r="4.5" fill="#FFFFFF"/><path d="M33 31L54 10" stroke="#5C4028" stroke-width="3.2" stroke-linecap="round"/><polygon points="52,7 59,7 55,12" fill="#4EA8DE"/><polygon points="57,12 57,5 52,9" fill="#4EA8DE"/></svg>`,
+            '🛡️': `<svg viewBox="0 0 64 64" width="{s}" height="{s}" class="inline-block shrink-0" style="vertical-align:-0.18em;filter:drop-shadow(0 2px 3px rgba(0,0,0,.18))"><defs><linearGradient id="ae_sh" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#F2F5F8"/><stop offset="50%" stop-color="#B8C4D0"/><stop offset="100%" stop-color="#788796"/></linearGradient></defs><path d="M32 6L10 15v17c0 14 9 23 22 27 13-4 22-13 22-27V15L32 6z" fill="url(#ae_sh)" stroke="#5E6D7C" stroke-width="1.6"/><path d="M32 11L15 18v13c0 11 7 18 17 22 10-4 17-11 17-22V18L32 11z" fill="#6E2B36"/><path d="M32 16v31M21 28h22" stroke="#F5C85C" stroke-width="3.5" stroke-linecap="round"/></svg>`,
+            '⚔️': `<svg viewBox="0 0 64 64" width="{s}" height="{s}" class="inline-block shrink-0" style="vertical-align:-0.18em;filter:drop-shadow(0 2px 3px rgba(0,0,0,.18))"><path d="M12 10l6 2 30 30-4 4-30-30-2-6z" fill="#DCE4EC" stroke="#7D8B99" stroke-width="1.4"/><path d="M52 10l-6 2-30 30 4 4 30-30 2-6z" fill="#EDF2F7" stroke="#7D8B99" stroke-width="1.4"/><path d="M40 46l10-10M14 36l10 10" stroke="#D99B26" stroke-width="4" stroke-linecap="round"/><path d="M46 42l8 8M18 42l-8 8" stroke="#6E3B1E" stroke-width="4.5" stroke-linecap="round"/><circle cx="55" cy="51" r="2.8" fill="#F5C85C"/><circle cx="9" cy="51" r="2.8" fill="#F5C85C"/></svg>`,
+            '🔍': `<svg viewBox="0 0 64 64" width="{s}" height="{s}" class="inline-block shrink-0" style="vertical-align:-0.18em"><circle cx="27" cy="27" r="17" fill="#E3F4FC" stroke="#5A768C" stroke-width="4.5"/><path d="M19 20a10 10 0 0 1 11-3" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/><path d="M40 40l15 15" stroke="#6E4726" stroke-width="6.5" stroke-linecap="round"/></svg>`,
+            '🔀': `<svg viewBox="0 0 64 64" width="{s}" height="{s}" class="inline-block shrink-0" style="vertical-align:-0.18em"><path d="M10 20h12l20 24h12M10 44h12l7-8.5M35 28.5L42 20h12" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><polyline points="48,14 55,20 48,26" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><polyline points="48,38 55,44 48,50" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+            '🔄': `<svg viewBox="0 0 64 64" width="{s}" height="{s}" class="inline-block shrink-0" style="vertical-align:-0.18em"><path d="M49 24A19 19 0 0 0 16 20M15 40a19 19 0 0 0 33 4" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round"/><polyline points="43,14 50,24 39,26" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><polyline points="21,50 14,40 25,38" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+            '💡': `<svg viewBox="0 0 64 64" width="{s}" height="{s}" class="inline-block shrink-0" style="vertical-align:-0.18em"><defs><linearGradient id="ae_lb" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FFF69B"/><stop offset="100%" stop-color="#F7B828"/></linearGradient></defs><path d="M32 8c-11 0-19 8-19 19 0 7 4 12 8 16 2 2 3 4 3 6h16c0-2 1-4 3-6 4-4 8-9 8-16 0-11-8-19-19-19z" fill="url(#ae_lb)" stroke="#C98A10" stroke-width="1.5"/><rect x="24" y="49" width="16" height="5" rx="2" fill="#9AA5B1"/><rect x="26" y="54" width="12" height="4" rx="2" fill="#616E7C"/></svg>`
+        };
+
+        function renderAppleEmoji(char, size = 20) {
+            const tpl = APPLE_EMOJI_SVG[char];
+            if (tpl) {
+                return tpl.replaceAll('{s}', String(size));
+            }
+            return `<span style="font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif;font-size:${size}px;line-height:1;vertical-align:-0.12em;">${char}</span>`;
+        }
+
+        function hydrateStaticEmojis() {
+            document.querySelectorAll('.ios-emoji-slot').forEach(el => {
+                const char = el.getAttribute('data-emoji');
+                const size = parseInt(el.getAttribute('data-size') || '20', 10);
+                if (char) {
+                    el.innerHTML = renderAppleEmoji(char, size);
+                }
+            });
+        }
+
+        /* -------------------------------------------------------------------------
+           1. РЕЖИМ 1: «📜 ЛІТОПИСНІ ЦИТАТИ НМТ» (22 ЗАВДАННЯ ТЕМИ 3)
+           ------------------------------------------------------------------------- */
+        const QUOTES_POOL = [
+            {
+                source: "«Повість минулих літ» (IX ст.)",
+                quote: "«І були три брати: одному ім'я <span class='marker-highlight'>Кий</span>, а другому — <span class='marker-highlight'>Щек</span>, а третьому — <span class='marker-highlight'>Хорив</span>, і сестра їхня — Либідь... І збудували вони городок в ім'я брата свого старшого...»",
+                question: "Центром якого східнослов'янського племінного союзу стало засноване ними місто?",
+                options: ["Полян", "Деревлян", "Сіверян", "Уличів"],
+                correct: 0,
+                explanation: "Кий, Щек, Хорив і Либідь — легендарні засновники Києва (кінець V — початок VI ст.), центру племінного союзу полян."
+            },
+            {
+                source: "«Повість минулих літ» (860 р.)",
+                quote: "«Пішли <span class='marker-highlight'>Аскольд і Дір</span> війною на греків і прийшли туди в чотирнадцятий рік правління Михайла. Цар же був у поході проти агарян... І <span class='marker-highlight'>двісті кораблів</span> руських обступили Царгород...»",
+                question: "Який наслідок мав цей перший відомий похід київських князів на Константинополь?",
+                options: [
+                    "Визнання Русі Візантією та укладення першого договору («Аскольдове хрещення»)",
+                    "Приєднання Болгарії до Київської держави",
+                    "Перенесення столиці Русі до Переяславця на Дунаї",
+                    "Повне скасування полюддя на Русі"
+                ],
+                correct: 0,
+                explanation: "Похід 860 р. київського князя Аскольда на Константинополь завершився укладенням вигідного договору з Візантією та першим хрещенням київської верхівки."
+            },
+            {
+                source: "«Повість минулих літ» (882 р.)",
+                quote: "«І сів <span class='marker-highlight'>Олег</span>, князюючи, в Києві, і мовив Олег: “Хай буде се <span class='marker-highlight'>мати городам руським</span>”. І були в нього варяги, і слов'яни, і інші, що прозвалися руссю...»",
+                question: "Яка подія відбулася в 882 році, згідно з цим уривком?",
+                options: [
+                    "Убивство Аскольда й Діра та об'єднання Північної і Південної Русі",
+                    "Запровадження християнства як державної релігії",
+                    "Розгром Хозарського каганату",
+                    "Проведення першої податкової реформи"
+                ],
+                correct: 0,
+                explanation: "У 882 р. новгородський князь Олег хитрістю вбив Аскольда й Діра, захопив Київ і об'єднав північні (новгородські) та південні (київські) землі в єдину державу."
+            },
+            {
+                source: "«Повість минулих літ» (907 р.)",
+                quote: "«І повісив Олег <span class='marker-highlight'>щита свого на воротах</span>, показуючи побіду, і пішов од Царгорода. І рушили руси, несучи золото, і паволоки, і овочі, і вина...»",
+                question: "Яким був головний економічний підсумок походу Олега на Візантію у 907 р.?",
+                options: [
+                    "Право безмитної торгівлі для руських купців у Константинополі",
+                    "Одруження Олега з візантійською принцесою Анною",
+                    "Будівництво Десятинної церкви в Києві",
+                    "Утворення Київської митрополії"
+                ],
+                correct: 0,
+                explanation: "Походи Олега 907 та 911 рр. забезпечили руським купцям право безмитної торгівлі у Візантії та вигідний торговельно-військовий договір."
+            },
+            {
+                source: "«Повість минулих літ» (945 р.)",
+                quote: "«Якщо внадиться вовк до овець, то виносить по одній усе стадо, якщо не вб'ють його. Так і сей: якщо не вб'ємо його, він усіх нас погубить...»",
+                question: "Про кого з князів та яке плем'я йдеться в уривку?",
+                options: [
+                    "Про князя Ігоря та деревлян під час повторного збору полюддя",
+                    "Про князя Святослава та печенігів біля дніпровських порогів",
+                    "Про князя Володимира та в'ятичів",
+                    "Про князя Ярослава та половців"
+                ],
+                correct: 0,
+                explanation: "У 945 р. князь Ігор із невеликою дружиною повернувся до древлянського міста Іскоростень по повторну данину (полюддя) і був убитий повсталими деревлянами."
+            },
+            {
+                source: "«Повість минулих літ» (946 р.)",
+                quote: "«І йшла <span class='marker-highlight'>Ольга</span> з сином своїм Святославом по Деревлянській землі, встановлюючи <span class='marker-highlight'>устави й уроки</span>; і є становища її і <span class='marker-highlight'>ловища</span> її донині...»",
+                question: "Яку реформу провела княгиня Ольга після придушення повстання деревлян?",
+                options: [
+                    "Податкову реформу: чітко визначила розміри данини (уроки) та місця її збору (погости)",
+                    "Військову реформу: замінила дружину найманим варязьким військом",
+                    "Судову реформу: уклала збірник законів «Руська правда»",
+                    "Релігійну реформу: зруйнувала всі язичницькі капища"
+                ],
+                correct: 0,
+                explanation: "Княгиня Ольга впорядкувала збір данини, замінивши стихійне полюддя на фіксовані норми («уроки») та спеціальні укріплені пункти збору («погости»)."
+            },
+            {
+                source: "«Повість минулих літ» (957 р.)",
+                quote: "«І прибула вона до Царгорода, і охрестив її патріарх із цесарем, і нарік їй ім'я у хрещенні <span class='marker-highlight'>Олена</span>, як і давній цариці, матері Костянтина Великого...»",
+                question: "Який рік у програмі НМТ пов'язаний із цією подією?",
+                options: ["957 р.", "988 р.", "945 р.", "911 р."],
+                correct: 0,
+                explanation: "У 957 р. (за літописом — у 955 р., в історіографії та програмі НМТ закріплено 957 р.) княгиня Ольга здійснила дипломатичний візит до Константинополя та прийняла християнство."
+            },
+            {
+                source: "«Повість минулих літ» (X ст.)",
+                quote: "«У походах же не возив за собою ні возів, ні казанів, ні м'яса варив... Посилаючи в інші землі, казав: <span class='marker-highlight'>“Іду на ви!”</span>»",
+                question: "Хто з київських князів уславився цими лицарськими звичаями?",
+                options: ["Святослав Ігорович", "Володимир Великий", "Ярослав Мудрий", "Володимир Мономах"],
+                correct: 0,
+                explanation: "Князь-воїн Святослав Ігорович (964–972 рр.) розгромив Волзьку Булгарію, Хозарський каганат та здійснив Балканські походи."
+            },
+            {
+                source: "«Повість минулих літ» (969 р.)",
+                quote: "«Не любо мені сидіти в Києві, хочу жити в <span class='marker-highlight'>Переяславці на Дунаї</span> — там середина землі моєї, туди збираються всі блага...»",
+                question: "Хто і під час яких подій виголосив ці слова?",
+                options: [
+                    "Князь Святослав під час Балканських походів проти Болгарії та Візантії",
+                    "Князь Олег після підкорення Києва",
+                    "Князь Володимир після взяття Корсуня",
+                    "Князь Ярослав після перемоги над печенігами"
+                ],
+                correct: 0,
+                explanation: "Під час Першого Балканського походу Святослав планував перенести столицю держави з Києва до Переяславця на Дунаї."
+            },
+            {
+                source: "«Повість минулих літ» (988 р.)",
+                quote: "«Потім же Володимир послав по всьому граду, говорячи: “Якщо не з'явиться хто завтра на річці — чи багатий, чи убогий, чи старець, чи раб — <span class='marker-highlight'>противником мені буде</span>”...»",
+                question: "Про яку доленосну подію йдеться в літописі?",
+                options: [
+                    "Хрещення киян у водах Дніпра та запровадження християнства як державної релігії",
+                    "Скликання першого народного віча в Києві",
+                    "Збір ополчення для битви на річці Калці",
+                    "Проведення «змійових валів» навколо Києва"
+                ],
+                correct: 0,
+                explanation: "У 988 р. князь Володимир Великий запровадив християнство як державну релігію Русі-України, що прискорило розвиток культури та зміцнило міжнародний авторитет держави."
+            },
+            {
+                source: "«Повість минулих літ» (981 р.)",
+                quote: "«Пішов Володимир до ляхів і зайняв гради їхні: <span class='marker-highlight'>Перемишль, Червен</span> та інші гради, які є й до сьогодні під Руссю...»",
+                question: "Як у літописі називаються приєднані Володимиром Великим західноруські землі?",
+                options: ["Червенські гради", "Берладська земля", "Тмутараканське князівство", "Дике Поле"],
+                correct: 0,
+                explanation: "У 981 р. Володимир Великий відвоював у Польщі західноруські землі — Червенські гради (Перемишль, Червен, Белз та ін.)."
+            },
+            {
+                source: "«Повість минулих літ» (1036 р.)",
+                quote: "«І стала січа люта, і ледве одолів під вечір <span class='marker-highlight'>Ярослав</span>, і побігли печеніги в різні боки... На тому місці, де нині стоїть <span class='marker-highlight'>Свята Софія</span>, митрополія руська...»",
+                question: "Який рік увійшов в історію як дата остаточного розгрому печенігів під Києвом?",
+                options: ["1036 р.", "988 р.", "1019 р.", "1097 р."],
+                correct: 0,
+                explanation: "У 1036 р. Ярослав Мудрий остаточно розгромив печенігів під стінами Києва, а на честь перемоги заклав Софійський собор."
+            },
+            {
+                source: "«Повість минулих літ» (1037 р.)",
+                quote: "«Заложив Ярослав город — великий Київ, а в города сього <span class='marker-highlight'>ворота є Золоті</span>. Заложив він також церкву святої Софії... І до книг він мав нахил, читаючи їх часто вдень і вночі...»",
+                question: "Яке прізвисько в літописі отримав цей князь за розбудову Києва та любов до книжності?",
+                options: [
+                    "«Тесть Європи» (Ярослав Мудрий)",
+                    "«Віщий»",
+                    "«Святий»",
+                    "«Велике Гніздо»"
+                ],
+                correct: 0,
+                explanation: "За правління Ярослава Мудрого (1019–1054 рр.) Русь досягла найвищого розквіту, а через династичні шлюби дітей князя прозвали «тестем Європи»."
+            },
+            {
+                source: "«Повість минулих літ» (1054 р.)",
+                quote: "«Осе я одходжу зі світу сього. А ви, сини мої, майте між собою любов... І якщо будете в любові між собою, то й Бог буде в вас... А якщо будете в ненависті жити... то й <span class='marker-highlight'>самі погибнете, і землю отців своїх погубите</span>...»",
+                question: "Який порядок престолонаслідування запровадив Ярослав Мудрий своїм заповітом?",
+                options: [
+                    "Сеньйорат (передача влади за старшинством у роді від старшого брата до молодшого)",
+                    "Передачу влади за вибором київського віча",
+                    "Виключно від батька до старшого сина (прімогенітура)",
+                    "Щорічну ротацію князів у Києві"
+                ],
+                correct: 0,
+                explanation: "Заповіт Ярослава Мудрого (1054 р.) поділив землі між синами й закріпив принцип сеньйорату — старший у роді мав правити в Києві."
+            },
+            {
+                source: "«Повість минулих літ» (1097 р.)",
+                quote: "«Нащо ми губимо Руську землю, самі проти себе зваду маючи? А половці землю нашу розносять і раді є, що межи нами війна донині. Відтепер з'єднаймося в одне серце і обережімо Руську землю. <span class='marker-highlight'>Кожен хай держить отчину свою</span>...»",
+                question: "На якому князівському з'їзді було ухвалено це рішення?",
+                options: [
+                    "Любецькому з'їзді (1097 р.)",
+                    "Витичівському з'їзді (1100 р.)",
+                    "Долобському з'їзді (1103 р.)",
+                    "Переяславській раді"
+                ],
+                correct: 0,
+                explanation: "Любецький з'їзд князів 1097 р., скликаний з ініціативи Володимира Мономаха, проголосив принцип спадкового володіння землями («кожен хай держить отчину свою»)."
+            },
+            {
+                source: "«Повість минулих літ» (1113 р.)",
+                quote: "«Кияни ж учинили раду і послали до <span class='marker-highlight'>Володимира [Мономаха]</span>, говорячи: “Піди, княже, на стіл батьківський і дідівський”. Почувши се, Володимир вельми тужив, але не пішов, горюючи за братом. Кияни ж <span class='marker-highlight'>пограбували двір Путятин</span>, тисяцького, і пішли на лихварів...»",
+                question: "Який законодавчий акт уклав Володимир Мономах, ставши київським князем у 1113 р.?",
+                options: [
+                    "«Устав Володимира Мономаха» (обмеження відсотків лихварів та полегшення становища закупів)",
+                    "«Правду Ярославичів»",
+                    "«Слово про закон і благодать»",
+                    "«Устав земляний»"
+                ],
+                correct: 0,
+                explanation: "Після Київського повстання 1113 р. Володимир Мономах був запрошений на київський престол і доповнив «Руську правду» власним «Уставом»."
+            },
+            {
+                source: "«Повчання дітям» (поч. XII ст.)",
+                quote: "«Усього ж паче — убогих не забувайте, а скільки можете, по змозі годуйте і подавайте сироті, і вдовицю оправдуйте самі, а <span class='marker-highlight'>не давайте сильним погубити людину</span>...»",
+                question: "Хто є автором цього видатного морально-філософського твору Русі-України?",
+                options: ["Володимир Мономах", "Ярослав Мудрий", "Нестор Літописець", "Митрополит Іларіон"],
+                correct: 0,
+                explanation: "«Повчання дітям» написав великий князь київський Володимир Мономах (правив у Києві в 1113–1125 рр.)."
+            },
+            {
+                source: "«Київський літопис» (1169 р.)",
+                quote: "«І грабували вони два дні весь город — Поділля, і Гору, і монастирі, і Софію, і Десятинну Богородицю, і не було помилування нікому й нізвідки... Запалений був навіть монастир Печерський...»",
+                question: "Хто з володимиро-суздальських князів організував це перше в історії пограбування Києва руським військом?",
+                options: ["Андрій Боголюбський", "Юрій Долгорукий", "Мстислав Великий", "Всеволод Велике Гніздо"],
+                correct: 0,
+                explanation: "У 1169 р. суздальський князь Андрій Боголюбський захопив і пограбував Київ, але не залишився в ньому княжити, що засвідчило занепад значення Києва як єдиної столиці."
+            },
+            {
+                source: "«Київський літопис» (1187 р.)",
+                quote: "«І плакали по ньому всі переяславці... За ним же <span class='marker-highlight'>Україна багато потужила</span>...»",
+                question: "Про смерть якого переяславського князя в літописі вперше вжито назву «Україна»?",
+                options: [
+                    "Володимира Глібовича (1187 р.)",
+                    "Ігоря Святославича (1185 р.)",
+                    "Мстислава Великого (1132 р.)",
+                    "Володимира Мономаха (1125 р.)"
+                ],
+                correct: 0,
+                explanation: "Перша писемна згадка назви «Україна» датується 1187 роком у Київському літописі у зв'язку зі смертю переяславського князя Володимира Глібовича."
+            },
+            {
+                source: "«Слово о полку Ігоревім» (кінець XII ст.)",
+                quote: "«І тоді великий Святослав зронив золоте слово, зі сльозами змішане, і промовив: “О мої синовці, <span class='marker-highlight'>Ігорю і Всеволоде</span>! Рано єсте почали Половецьку землю мечами разити, а собі слави шукати...”»",
+                question: "У якому році відбувся невдалий похід новгород-сіверського князя Ігоря Святославича проти половців?",
+                options: ["1185 р.", "1187 р.", "1223 р.", "1113 р."],
+                correct: 0,
+                explanation: "Похід новгород-сіверського князя Ігоря Святославича на половців (річка Каяла) відбувся у 1185 р. і став основою поеми «Слово о полку Ігоревім»."
+            },
+            {
+                source: "Літописна оповідь (1223 р.)",
+                quote: "«І сталася побіда над усіма князями руськими, якої ще не бувало ніколи... А князів, захопивши в полон, задавили, поклавши під дошки, а самі зверху сіли обідати...»",
+                question: "Про яку першу битву русько-половецького війська з монголами йдеться?",
+                options: [
+                    "Битву на річці Калці (1223 р.)",
+                    "Оборону Києва від хана Батия (1240 р.)",
+                    "Битву на річці Ситі (1238 р.)",
+                    "Битву на річці Альті (1019 р.)"
+                ],
+                correct: 0,
+                explanation: "У травні 1223 р. на річці Калці об'єднане військо руських князів і половців зазнало нищівної поразки від монгольських полководців Джебе і Субедея через неузгодженість дій князів."
+            },
+            {
+                source: "Літописна оповідь (грудень 1240 р.)",
+                quote: "«Прийшов <span class='marker-highlight'>Батий</span> до Києва з великою силою... І не було чути нічого од звуків скрипіння возів його, ревіння безлічі верблюдів його... І поставив Батий пороки під город біля <span class='marker-highlight'>Лядських воріт</span>...»",
+                question: "Хто очолював героїчну оборону Києва від монгольської навали в 1240 р.?",
+                options: ["Воєвода Дмитро", "Князь Михайло Всеволодович", "Воєвода Боброк", "Князь Мстислав Удатний"],
+                correct: 0,
+                explanation: "Оборону Києва восени — в грудні 1240 р. очолював хоробрий тисяцький (воєвода) Дмитро. Після падіння Києва 6 грудня 1240 р. Русь-Україна потрапила під золотоординське ярмо."
+            }
+        ];
+
+        /* -------------------------------------------------------------------------
+           2. РЕЖИМ 2: «👑 БЛІЦ: КНЯЗІ ТА ПОСТАТІ» (20 ЗАВДАНЬ ТЕМИ 3)
+           ------------------------------------------------------------------------- */
+        const RULERS_POOL = [
+            {
+                badge: "Київський князь (середина IX ст.)",
+                fact: "Очолив морський похід руського флоту на Константинополь у 860 р., уклав перший відомий договір із Візантією та прийняв хрещення.",
+                question: "Назвіть цього князя:",
+                options: ["Аскольд", "Олег", "Ігор", "Святослав"],
+                correct: 0,
+                explanation: "Князь Аскольд (правив у Києві разом із Діром) здійснив похід на Візантію у 860 р. та загинув від руки Олега у 882 р."
+            },
+            {
+                badge: "Великий князь Київський (882–912 рр.)",
+                fact: "Об'єднав Північну та Південну Русь зі столицею в Києві, здійснив переможні походи на Константинополь у 907 та 911 рр., прибивши щит на воротах Царгорода.",
+                question: "Хто цей правитель?",
+                options: ["Олег Віщий", "Ігор Старий", "Святослав Ігорович", "Володимир Великий"],
+                correct: 0,
+                explanation: "Князь Олег об'єднав Новгород і Київ у 882 р. та домігся безмитної торгівлі для руських купців у Візантії."
+            },
+            {
+                badge: "Великий князь Київський (912–945 рр.)",
+                fact: "Перший князь із династії Рюриковичів, згаданий у візантійських джерелах. Здійснив походи на Царгород (941, 944 рр.), загинув від рук деревлян під час повторного полюддя.",
+                question: "Про якого князя йдеться?",
+                options: ["Ігор", "Святослав", "Олег", "Ярополк"],
+                correct: 0,
+                explanation: "Князь Ігор Рюрикович правив у 912–945 рр. і був страчений деревлянами біля Іскоростеня за спробу зібрати подвійну данину."
+            },
+            {
+                badge: "Княгиня-регентка (945–964 рр.)",
+                fact: "Жорстоко помстилася деревлянам за смерть чоловіка, запровадила «уроки» та «погости», здійснила дипломатичний візит до Константинополя у 957 р. й охрестилася під ім'ям Олена.",
+                question: "Хто ця правителька?",
+                options: ["Княгиня Ольга", "Анна Ярославна", "Євпраксія Всеволодівна", "Предслава"],
+                correct: 0,
+                explanation: "Княгиня Ольга впорядкувала систему оподаткування та заклала основи християнізації та європейської дипломатії Русі."
+            },
+            {
+                badge: "Великий князь Київський (964–972 рр.)",
+                fact: "Розгромив Хозарський каганат та Волзьку Булгарію, підкорив в'ятичів, вів запеклі війни з Візантією на Балканах, загинув у засідці печенігів біля дніпровських порогів.",
+                question: "Назвіть цього князя:",
+                options: ["Святослав Ігорович", "Володимир Великий", "Ярослав Мудрий", "Мстислав Великий"],
+                correct: 0,
+                explanation: "Святослав Ігорович провів усе життя в походах, розширивши кордони держави від Оки до Дунаю."
+            },
+            {
+                badge: "Великий князь Київський (980–1015 рр.)",
+                fact: "Завершив формування території Русі (приєднав Червенські гради), запровадив християнство як державну релігію у 988 р., розпочав карбування перших руських монет — златників і срібників.",
+                question: "Хто цей видатний реформатор?",
+                options: ["Володимир Великий", "Ярослав Мудрий", "Володимир Мономах", "Святослав Хоробрий"],
+                correct: 0,
+                explanation: "Володимир Святославич (Великий) провів адміністративну, військову, оборонну, релігійну та грошову реформи."
+            },
+            {
+                badge: "Великий князь Київський (1019–1054 рр.)",
+                fact: "Остаточно розгромив печенігів (1036 р.), уклав перший писаний збірник законів («Правда Ярослава»), заснував першу бібліотеку при Софійському соборі, увійшов в історію як «тесть Європи».",
+                question: "Назвіть цього князя:",
+                options: ["Ярослав Мудрий", "Володимир Великий", "Ізяслав Ярославич", "Володимир Мономах"],
+                correct: 0,
+                explanation: "За правління Ярослава Мудрого Русь-Україна досягла найвищого розквіту, а через династичні шлюби дітей князя прозвали «тестем Європи»."
+            },
+            {
+                badge: "Церковний діяч та мислитель (1051 р.)",
+                fact: "Перший митрополит Київський із русичів (поставлений Ярославом Мудрим без згоди Константинополя у 1051 р.), автор видатного філософського твору «Слово про закон і благодать».",
+                question: "Хто цей мислитель?",
+                options: ["Митрополит Іларіон", "Нестор Літописець", "Агапіт Печерський", "Феодосій Печерський"],
+                correct: 0,
+                explanation: "Митрополит Іларіон у «Слові про закон і благодать» обґрунтував рівноправність Русі серед християнських держав світу."
+            },
+            {
+                badge: "Королева Франції (середина XI ст.)",
+                fact: "Донька Ярослава Мудрого, дружина французького короля Генріха І Капета. Залишила власноручний підпис кирилицею на державних грамотах Франції.",
+                question: "Назвіть цю історичну постать:",
+                options: ["Анна Ярославна", "Єлизавета Ярославна", "Анастасія Ярославна", "Княгиня Ольга"],
+                correct: 0,
+                explanation: "Анна Ярославна (бл. 1032 — бл. 1075) стала королевою Франції у 1051 р., символізуючи тісні династичні зв'язки Русі з Західною Європою."
+            },
+            {
+                badge: "Тріумвірат Ярославичів (1054–1073 рр.)",
+                fact: "Після смерті Ярослава Мудрого владу в державі зосередили троє його старших синів, які у 1072 р. уклали новий збірник законів — «Правду Ярославичів».",
+                question: "Назвіть цих трьох братів-князів:",
+                options: [
+                    "Ізяслав, Святослав і Всеволод Ярославичі",
+                    "Борис, Гліб і Святополк",
+                    "Володимир, Олег і Ярополк",
+                    "Мстислав, Ярополк і В'ячеслав"
+                ],
+                correct: 0,
+                explanation: "Тріумвірат старших Ярославичів — Ізяслав (Київ), Святослав (Чернігів) та Всеволод (Переяслав) — спільно керував державою та уклав «Правду Ярославичів»."
+            },
+            {
+                badge: "Чернець Києво-Печерського монастиря (кінець XI ст.)",
+                fact: "Перший відомий на Русі лікар-безсрібник, який лікував хворих молитвою і цілющими травами; зцілив чернігівського князя Володимира Мономаха.",
+                question: "Хто цей подвижник?",
+                options: ["Агапіт Печерський", "Нестор Літописець", "Іларіон", "Іконописець Аліпій"],
+                correct: 0,
+                explanation: "Преподобний Агапіт Печерський (помер бл. 1095 р.) уславився як перший вітчизняний лікар."
+            },
+            {
+                badge: "Літописець (початок XII ст.)",
+                fact: "Чернець Києво-Печерського монастиря, упорядник найдавнішого літописного зводу «Повість минулих літ» (1113 р.), автор «Житія Бориса і Гліба».",
+                question: "Назвіть цього видатного книжника:",
+                options: ["Нестор Літописець", "Митрополит Іларіон", "Ігумен Сильвестр", "Кирило Туровський"],
+                correct: 0,
+                explanation: "Нестор Літописець створив «Повість минулих літ», поставивши знамените питання: «Звідки пішла Руська земля і хто в Києві почав першим княжити?»."
+            },
+            {
+                badge: "Великий князь Київський (1113–1125 рр.)",
+                fact: "Ініціатор Любецького з'їзду (1097 р.) та хрестових походів проти половців, автор «Повчання дітям» та «Уставу» до «Руської правди», тимчасово відновив єдність держави.",
+                question: "Хто цей правитель?",
+                options: ["Володимир Мономах", "Мстислав Великий", "Ярослав Мудрий", "Святополк Ізяславич"],
+                correct: 0,
+                explanation: "Володимир Всеволодович Мономах зупинив князівські усобиці та відігнав половців далеко в степ."
+            },
+            {
+                badge: "Великий князь Київський (1125–1132 рр.)",
+                fact: "Старший син Володимира Мономаха, останній князь, якому вдавалося утримувати єдність усієї Русі-України. Після його смерті в 1132 р. остаточно настав період політичної роздробленості.",
+                question: "Назвіть цього князя:",
+                options: ["Мстислав Великий", "Всеволод Ольгович", "Юрій Долгорукий", "Ізяслав Мстиславич"],
+                correct: 0,
+                explanation: "Мстислав Володимирович Великий (1125–1132 рр.) успішно стримував половців і боярське свавілля; його смерть у 1132 р. вважається початком роздробленості Русі."
+            },
+            {
+                badge: "Новгород-сіверський князь (кінець XII ст.)",
+                fact: "У 1185 р. здійснив сепаратний невдалий похід проти половців на річку Каялу, потрапив у полон і став головним героєм геніальної поеми «Слово о полку Ігоревім».",
+                question: "Хто цей князь?",
+                options: ["Ігор Святославич", "Володимир Глібович", "Святослав Всеволодович", "Мстислав Удатний"],
+                correct: 0,
+                explanation: "Князь Ігор Святославич у 1185 р. вирушив на половців без узгодження з великим князем київським Святославом Всеволодовичем."
+            },
+            {
+                badge: "Переяславський князь (помер у 1187 р.)",
+                fact: "Хоробрий захисник південних рубежів від половців, після смерті якого у 1187 р. в Київському літописі з'явилася перша писемна згадка назви «Україна» («За ним же Україна багато потужила»).",
+                question: "Назвіть цього князя:",
+                options: ["Володимир Глібович", "Ігор Святославич", "Мстислав Великий", "Всеволод Велике Гніздо"],
+                correct: 0,
+                explanation: "Смерть переяславського князя Володимира Глібовича в 1187 р. зафіксувала в літописі першу згадку слова «Україна»."
+            },
+            {
+                badge: "Воєвода Києва (1240 р.)",
+                fact: "Тисяцький, який очолював героїчну оборону Києва від багатотисячного війська монгольського хана Батия восени — у грудні 1240 р.; за мужність Батий зберіг йому життя.",
+                question: "Назвіть цього воєводу:",
+                options: ["Воєвода Дмитро", "Воєвода Свенельд", "Воєвода Претич", "Тисяцький Путята"],
+                correct: 0,
+                explanation: "Воєвода Дмитро керував обороною Києва в 1240 р. (останнім оплотом оборони стала Десятинна церква, склепіння якої завалилися під вагою людей)."
+            },
+            {
+                badge: "Монгольський полководець (1237–1241 рр.)",
+                fact: "Онук Чингісхана, очолив Західний похід монголів, під час якого у 1239 р. зруйнував Переяслав і Чернігів, а 6 грудня 1240 р. захопив і спалив Київ.",
+                question: "Хто очолював монгольську навалу?",
+                options: ["Хан Батий", "Хан Узбек", "Темник Мамай", "Хан Тохтамиш"],
+                correct: 0,
+                explanation: "Хан Батий завоював землі Русі-України у 1239–1241 рр., після чого заснував державу Золота Орда."
+            },
+            {
+                badge: "Київський князь (перша пол. XI ст.)",
+                fact: "Захопив київський престол у 1015 р., наказавши вбити своїх молодших братів Бориса і Гліба (перших руських святих), за що отримав прізвисько Окаянний; розбитий Ярославом у битві на р. Альті (1019 р.).",
+                question: "Хто цей князь?",
+                options: ["Святополк Окаянний", "Мстислав Хоробрий", "Святослав Деревлянський", "Ярополк Святославич"],
+                correct: 0,
+                explanation: "Святополк Окаянний програв міжусобну війну Ярославу Мудрому у 1019 р. на річці Альті."
+            },
+            {
+                badge: "Тмутараканський і Чернігівський князь (1024–1036 рр.)",
+                fact: "Брат Ярослава Мудрого, переміг його у Лиственській битві (1024 р.), після чого вони поділили Русь по Дніпру: Лівобережжя з Черніговом відійшло йому, а Правобережжя з Києвом — Ярославу.",
+                question: "Хто цей князь?",
+                options: ["Мстислав Володимирович (Хоробрий)", "Борис Володимирович", "Ізяслав Полоцький", "Всеволод Ярославич"],
+                correct: 0,
+                explanation: "Після Лиственської битви 1024 р. Мстислав Хоробрий і Ярослав Мудрий мирно співправили, поділивши Русь по Дніпру до смерті Мстислава у 1036 р."
+            }
+        ];
+
+        /* -------------------------------------------------------------------------
+           3. РЕЖИМ 3: «🏛️ КУЛЬТУРА ТА ПАМ'ЯТКИ НМТ» (14 ОБ'ЄКТІВ ТЕМИ 3 З РЕАЛЬНИМИ ФОТО)
+           ------------------------------------------------------------------------- */
+        const CULTURE_POOL = [
+            {
+                title: "Архітектура кінця X ст. (989–996 рр.)",
+                wikiFile: "Десятинная_церковь_-_макет.jpg",
+                wikiSearch: "Десятинная церковь макет",
+                imageUrl: "https://commons.wikimedia.org/wiki/Special:FilePath/%D0%94%D0%B5%D1%81%D1%8F%D1%82%D0%B8%D0%BD%D0%BD%D0%B0%D1%8F_%D1%86%D0%B5%D1%80%D0%BA%D0%BE%D0%B2%D1%8C_-_%D0%BC%D0%B0%D0%BA%D0%B5%D1%82.jpg?width=800",
+                fallbackLabel: "Реконструкція першого кам'яного храму Русі (989–996 рр.)",
+                description: "Перший кам'яний храм Русі-України, зведений у Києві за князя Володимира Великого, який виділив на його утримання десяту частину своїх прибутків. Зруйнований у грудні 1240 р.",
+                question: "Укажіть назву цієї пам'ятки:",
+                options: [
+                    "Десятинна церква (церква Успіння Пресвятої Богородиці)",
+                    "Софійський собор у Києві",
+                    "Успенський собор Києво-Печерської лаври",
+                    "П'ятницька церква в Чернігові"
+                ],
+                correct: 0,
+                explanation: "Десятинна церква (989–996 рр.) — перший мурований храм Київської держави, споруджений візантійськими та руськими майстрами за наказом Володимира Великого."
+            },
+            {
+                title: "Архітектура XI ст. (1037 р.)",
+                wikiFile: "Софійський_собор_Київ.jpg",
+                wikiSearch: "Софійський собор Київ",
+                imageUrl: "https://commons.wikimedia.org/wiki/Special:FilePath/%D0%A1%D0%BE%D1%84%D1%96%D0%B9%D1%81%D1%8C%D0%BA%D0%B8%D0%B9_%D1%81%D0%BE%D0%B1%D0%BE%D1%80_%D0%9A%D0%B8%D1%97%D0%B2.jpg?width=800",
+                fallbackLabel: "Головний митрополичий собор у Києві (закладений у 1037 р.)",
+                description: "Головний митрополичий храм Русі-України, збудований Ярославом Мудрим на честь перемоги над печенігами (1036 р.). Усередині збереглися унікальні мозаїки (Богоматір Оранта, Христос Вседержитель) та фрески.",
+                question: "Назвіть цей собор:",
+                options: [
+                    "Софійський собор у Києві",
+                    "Спасо-Преображенський собор у Чернігові",
+                    "Михайлівський Золотоверхий собор",
+                    "Кирилівська церква"
+                ],
+                correct: 0,
+                explanation: "Софійський собор у Києві (1037 р.) був центром літописання, першої бібліотеки та місцем коронації й поховання київських князів."
+            },
+            {
+                title: "Монументальне мистецтво XI ст. • Софійський собор у м. Київ",
+                wikiFile: "Christ_Pantocrator_mosaic_from_Saint_Sophia_Cathedral_in_Kyiv.jpg",
+                wikiSearch: "Christ Pantocrator Saint Sophia Kyiv mosaic",
+                imageUrl: "https://commons.wikimedia.org/wiki/Special:FilePath/Christ_Pantocrator_mosaic_from_Saint_Sophia_Cathedral_in_Kyiv.jpg?width=800",
+                fallbackLabel: "Мозаїка Христа Вседержителя (Пантократора) у центральному куполі Софійського собору в Києві",
+                description: "Центральна мозаїчна композиція в зеніті головного купола Софійського собору в Києві (XI ст.). Зображує Спасителя-Пантократора з Євангелієм у лівій руці та благословляючим жестом правої руки в оточенні чотирьох архангелів.",
+                question: "Укажіть назву цієї обов'язкової пам'ятки програми НМТ:",
+                options: [
+                    "Мозаїка Христа Вседержителя із Софійського собору в м. Київ",
+                    "Мозаїка Богоматері Оранти із Софійського собору в м. Київ",
+                    "Мозаїка «Євхаристія» з Михайлівського Золотоверхого собору",
+                    "Фреска «Родина Ярослава Мудрого» із Софійського собору"
+                ],
+                correct: 0,
+                explanation: "Мозаїка Христа Вседержителя (Пантократора) розміщена в центральному куполі Софійського собору в Києві (XI ст.) і уособлює небесну владу."
+            },
+            {
+                title: "Монументальне мистецтво XI ст. • Софійський собор у м. Київ",
+                wikiFile: "Oranta_kyiv.jpg",
+                wikiSearch: "Oranta Saint Sophia Cathedral Kyiv",
+                imageUrl: "https://commons.wikimedia.org/wiki/Special:FilePath/Oranta_kyiv.jpg?width=800",
+                fallbackLabel: "Мозаїка Богоматері Оранти («Непорушна Стіна») в консі головної апсиди Софійського собору в Києві",
+                description: "Велична шестиметрова мозаїка XI ст. у вівтарній частині (консі головної апсиди) Софійського собору в Києві. Богородиця зображена на золотому тлі з піднесеними в молитві руками як заступниця Києва («Непорушна Стіна»).",
+                question: "Укажіть назву цієї обов'язкової пам'ятки програми НМТ:",
+                options: [
+                    "Мозаїка Богоматері Оранти із Софійського собору в м. Київ",
+                    "Мозаїка Христа Вседержителя із Софійського собору в м. Київ",
+                    "Вишгородська ікона Богородиці",
+                    "Свенська ікона Богородиці"
+                ],
+                correct: 0,
+                explanation: "Мозаїка Богоматері Оранти («Непорушна Стіна») із Софійського собору в м. Київ — шедевр мозаїчного мистецтва XI ст., що зберігся неушкодженим протягом тисячоліття."
+            },
+            {
+                title: "Архітектура XI ст. (1036 р.)",
+                wikiFile: "Вал._Чернігів._Спасо-Преображенський_собор.jpg",
+                wikiSearch: "Спасо-Преображенський собор Чернігів",
+                imageUrl: "https://commons.wikimedia.org/wiki/Special:FilePath/%D0%92%D0%B0%D0%BB._%D0%A7%D0%B5%D1%80%D0%BD%D1%96%D0%B3%D1%96%D0%B2._%D0%A1%D0%BF%D0%B0%D1%81%D0%BE-%D0%9F%D1%80%D0%B5%D0%BE%D0%B1%D1%80%D0%B0%D0%B6%D0%B5%D0%BD%D1%81%D1%8C%D0%BA%D0%B8%D0%B9_%D1%81%D0%BE%D0%B1%D0%BE%D1%80.jpg?width=800",
+                fallbackLabel: "Найдавніший збережений храм Лівобережжя (Чернігів, 1036 р.)",
+                description: "Найдавніший збережений храм Лівобережної України, закладений князем Мстиславом Хоробрим у Чернігові (близько 1036 р.).",
+                question: "Укажіть назву цієї пам'ятки:",
+                options: [
+                    "Спасо-Преображенський собор у Чернігові",
+                    "П'ятницька церква в Чернігові",
+                    "Борисоглібський собор у Чернігові",
+                    "Десятинна церква в Києві"
+                ],
+                correct: 0,
+                explanation: "Спасо-Преображенський собор у Чернігові (1036 р.) — найстаріша мурована споруда Лівобережжя, усипальниця чернігівських князів."
+            },
+            {
+                title: "Оборонна архітектура XI ст. (1037 р.)",
+                wikiFile: "Golden_Gate_Kiev_2018_G1.jpg",
+                wikiSearch: "Golden Gate Kyiv",
+                imageUrl: "https://commons.wikimedia.org/wiki/Special:FilePath/Golden_Gate_Kiev_2018_G1.jpg?width=800",
+                fallbackLabel: "Головна парадна брама «міста Ярослава» у Києві (1037 р.)",
+                description: "Головна парадна брама оборонних укріплень «міста Ярослава» в Києві, споруджена в 1037 р. із надбрамною церквою Благовіщення.",
+                question: "Як називається ця фортифікаційна споруда?",
+                options: [
+                    "Золоті ворота в Києві",
+                    "Лядські ворота в Києві",
+                    "Дитинець у Чернігові",
+                    "Змійові вали"
+                ],
+                correct: 0,
+                explanation: "Золоті ворота в Києві (1037 р.) поєднували функції потужної оборонної вежі та урочистого в'їзду до столиці."
+            },
+            {
+                title: "Архітектура XI ст. (1073–1078 рр.)",
+                wikiFile: "Києво-Печерська_лавра._Успенський_собор.jpg",
+                wikiSearch: "Успенський собор Києво-Печерська лавра",
+                imageUrl: "https://commons.wikimedia.org/wiki/Special:FilePath/%D0%9A%D0%B8%D1%94%D0%B2%D0%BE-%D0%9F%D0%B5%D1%87%D0%B5%D1%80%D1%81%D1%8C%D0%BA%D0%B0_%D0%BB%D0%B0%D0%B2%D1%80%D0%B0._%D0%A3%D1%81%D0%BF%D0%B5%D0%BD%D1%81%D1%8C%D0%BA%D0%B8%D0%B9_%D1%81%D0%BE%D0%B1%D0%BE%D1%80.jpg?width=800",
+                fallbackLabel: "Головний соборний храм Києво-Печерського монастиря (1073–1078 рр.)",
+                description: "Головний соборний храм Києво-Печерського монастиря, збудований у 1073–1078 рр. за сприяння князя Святослава Ярославича. Став взірцем для храмового будівництва Русі.",
+                question: "Назвіть цей храм:",
+                options: [
+                    "Успенський собор Києво-Печерської лаври",
+                    "Софійський собор у Києві",
+                    "Михайлівський Золотоверхий собор",
+                    "Десятинна церква"
+                ],
+                correct: 0,
+                explanation: "Успенський собор Києво-Печерської лаври (1073–1078 рр.) — духовний центр руського чернецтва."
+            },
+            {
+                title: "Архітектура початку XII ст. (1108–1113 рр.)",
+                wikiFile: "Михайлівський_Золотоверхий_монастир,_вид_зверху.jpg",
+                wikiSearch: "Михайлівський Золотоверхий монастир",
+                imageUrl: "https://commons.wikimedia.org/wiki/Special:FilePath/%D0%9C%D0%B8%D1%85%D0%B0%D0%B9%D0%BB%D1%96%D0%B2%D1%81%D1%8C%D0%BA%D0%B8%D0%B9_%D0%97%D0%BE%D0%BB%D0%BE%D1%82%D0%BE%D0%B2%D0%B5%D1%80%D1%85%D0%B8%D0%B9_%D0%BC%D0%BE%D0%BD%D0%B0%D1%81%D1%82%D0%B8%D1%80,_%D0%B2%D0%B8%D0%B4_%D0%B7%D0%B2%D0%B5%D1%80%D1%85%D1%83.jpg?width=800",
+                fallbackLabel: "Собор із позолоченою банею, зведений Святополком Ізяславичем (1108–1113 рр.)",
+                description: "Храм у Києві, збудований онуком Ярослава Мудрого князем Святополком Ізяславичем у 1108–1113 рр. Перший храм на Русі, який отримав позолочений верх.",
+                question: "Укажіть назву цієї пам'ятки:",
+                options: [
+                    "Михайлівський Золотоверхий собор",
+                    "Софійський собор у Києві",
+                    "Спасо-Преображенський собор",
+                    "П'ятницька церква"
+                ],
+                correct: 0,
+                explanation: "Михайлівський Золотоверхий собор (1108–1113 рр.) був прикрашений знаменитими мозаїками, зокрема «Євхаристією» та «Дмитром Солунським»."
+            },
+            {
+                title: "Архітектура доби роздробленості (кінець XII — поч. XIII ст.)",
+                wikiFile: "П'ятницька_церква_Чернігів.JPG",
+                wikiSearch: "П'ятницька церква Чернігів",
+                imageUrl: "https://commons.wikimedia.org/wiki/Special:FilePath/%D0%9F'%D1%8F%D1%82%D0%BD%D0%B8%D1%86%D1%8C%D0%BA%D0%B0_%D1%86%D0%B5%D1%80%D0%BA%D0%B2%D0%B0_%D0%A7%D0%B5%D1%80%D0%BD%D1%96%D0%B3%D1%96%D0%B2.JPG?width=800",
+                fallbackLabel: "Стрункий безстовпний (баштоподібний) храм у Чернігові",
+                description: "Храм на торгу в Чернігові (кінець XII — початок XIII ст.), збудований за участю зодчого Петра Милонега. Втілює новий баштоподібний архітектурний стиль доби роздробленості.",
+                question: "Назвіть цю пам'ятку:",
+                options: [
+                    "П'ятницька церква в Чернігові",
+                    "Спасо-Преображенський собор у Чернігові",
+                    "Десятинна церква в Києві",
+                    "Успенський собор Лаври"
+                ],
+                correct: 0,
+                explanation: "П'ятницька церква в Чернігові — шедевр давньоруської архітектури кінця XII — початку XIII ст. зі стрімкою пірамідальною композицією."
+            },
+            {
+                title: "Книжкова мініатюра XI ст. (1056–1057 рр.)",
+                wikiFile: "Ostromir_Gospel_2.jpg",
+                wikiSearch: "Ostromir Gospel evangelist",
+                imageUrl: "https://commons.wikimedia.org/wiki/Special:FilePath/Ostromir_Gospel_2.jpg?width=650",
+                fallbackLabel: "Мініатюра євангеліста Луки з найдавнішої датованої рукописної книги Русі (1056–1057 рр.)",
+                description: "Найдавніша датована рукописна книга Русі-України (1056–1057 рр.), переписана дияконом Григорієм на пергаменті та прикрашена мініатюрами євангелістів.",
+                question: "Укажіть назву цієї книжкової пам'ятки:",
+                options: [
+                    "Остромирове Євангеліє",
+                    "Ізборник Святослава",
+                    "Пересопницьке Євангеліє",
+                    "Реймське Євангеліє"
+                ],
+                correct: 0,
+                explanation: "Остромирове Євангеліє (1056–1057 рр.) — найдавніша точно датована рукописна пам'ятка Київської держави."
+            },
+            {
+                title: "Книжкова мініатюра XI ст. (1073 р.) • Родина князя Святослава",
+                wikiFile: "Sviatoslav_II_of_Kiev_and_his_family_(Izbornik_of_1073).jpg",
+                wikiSearch: "Sviatoslav II family Izbornik 1073",
+                imageUrl: "https://commons.wikimedia.org/wiki/Special:FilePath/Sviatoslav_II_of_Kiev_and_his_family_(Izbornik_of_1073).jpg?width=800",
+                fallbackLabel: "Мініатюра «Родина князя Святослава Ярославича» з Ізборника 1073 р.",
+                description: "Вихідна мініатюра з рукописної енциклопедичної збірки 1073 р. На ній зображено київського князя Святослава Ярославича, який підносить книгу Христу, в оточенні дружини Оди та п'ятьох синів — перший груповий портрет реальної родини в давньоруському мистецтві.",
+                question: "Із якої рукописної пам'ятки XI ст. походить ця мініатюра родини князя Святослава?",
+                options: [
+                    "Ізборник Святослава (1073 р.)",
+                    "Остромирове Євангеліє (1056–1057 рр.)",
+                    "«Повість минулих літ» (1113 р.)",
+                    "«Руська правда»"
+                ],
+                correct: 0,
+                explanation: "Ізборник Святослава (1073 р.) містить унікальну мініатюру із зображенням князя Святослава Ярославича та його родини — обов'язкову візуальну пам'ятку програми НМТ."
+            },
+            {
+                title: "Іконопис першої половини XII ст.",
+                wikiFile: "Vladimirskaya.jpg",
+                wikiSearch: "Theotokos of Vladimir icon",
+                imageUrl: "https://commons.wikimedia.org/wiki/Special:FilePath/Vladimirskaya.jpg?width=650",
+                fallbackLabel: "Візантійська ікона Богородиці типу «Розчулення» (Вишгород)",
+                description: "Шедевр візантійського іконопису першої половини XII ст. (тип «Розчулення»), привезений з Константинополя до жіночого монастиря у Вишгороді поблизу Києва (у 1155 р. вивезена Андрієм Боголюбським).",
+                question: "Назвіть цю ікону зі списку програми НМТ:",
+                options: [
+                    "Вишгородська ікона Богородиці",
+                    "Свенська ікона Богородиці",
+                    "Дорогобузька ікона Богородиці",
+                    "Мозаїка Богоматері Оранти"
+                ],
+                correct: 0,
+                explanation: "Вишгородська ікона Богородиці (поч. XII ст.) перебувала у Вишгороді під Києвом, доки її не вивіз суздальський князь Андрій Боголюбський."
+            },
+            {
+                title: "Іконопис Києво-Печерської школи (традиція Аліпія)",
+                wikiFile: "Pecherskaya_(Svenskaya)_with_SS.Antonius_and_Feodosius_(13_c,_Tretyakov_gallery).jpg",
+                wikiSearch: "Pecherskaya Svenskaya Antonius Feodosius",
+                imageUrl: "https://commons.wikimedia.org/wiki/Special:FilePath/Pecherskaya_(Svenskaya)_with_SS.Antonius_and_Feodosius_(13_c,_Tretyakov_gallery).jpg?width=650",
+                fallbackLabel: "Богородиця на троні з предстоячими Антонієм і Феодосієм Печерськими",
+                description: "Ікона Києво-Печерської школи, на якій Богоматір із Дитям зображена на троні в оточенні засновників Києво-Печерського монастиря — святих Антонія і Феодосія Печерських.",
+                question: "Назвіть цю пам'ятку іконопису:",
+                options: [
+                    "Свенська ікона Богородиці (з Антонієм і Феодосієм Печерськими)",
+                    "Вишгородська ікона Богородиці",
+                    "Мозаїка Богоматері Оранти",
+                    "Мозаїка Христа Вседержителя"
+                ],
+                correct: 0,
+                explanation: "Свенська (Печерська) ікона Богородиці — видатна пам'ятка київської іконописної традиції (пов'язується з іменем печерського майстра Аліпія)."
+            },
+            {
+                title: "Язичницька монументальна скульптура (IX–X ст.)",
+                wikiFile: "PosagZeZbrucza.jpg",
+                wikiSearch: "Zbruch Idol",
+                imageUrl: "https://commons.wikimedia.org/wiki/Special:FilePath/PosagZeZbrucza.jpg?width=600",
+                fallbackLabel: "Чотиригранний кам'яний стовп-скульптура з язичницького святилища над р. Збруч",
+                description: "Чотиригранний кам'яний стовп із зображенням язичницьких божеств у трьох ярусах (небо, земля, підземний світ), знайдений у 1848 р. в річці Збруч.",
+                question: "Назвіть цю пам'ятку:",
+                options: [
+                    "Збруцький ідол (Святовит)",
+                    "Половецька кам'яна баба",
+                    "Скіфська пектораль",
+                    "Саркофаг Ярослава Мудрого"
+                ],
+                correct: 0,
+                explanation: "Збруцький ідол — унікальна пам'ятка монументальної скульптури східних слов'ян язичницької доби (IX–X ст.)."
+            }
+        ];
+
+        /* -------------------------------------------------------------------------
+           4. РЕЖИМ 4: «🧭 ТЕРМІНИ, СТАНИ ТА КАРТОГРАФІЯ» (14 ЗАВДАНЬ ТЕМИ 3)
+           ------------------------------------------------------------------------- */
+        const TERMS_POOL = [
+            {
+                category: "Економіка та податки Русі",
+                term: "Полюддя",
+                question: "Що означає історичний термін «полюддя» у IX–X ст.?",
+                options: [
+                    "Щорічний об'їзд київським князем із дружиною підвладних племен для збору данини",
+                    "Народні збори вільних жителів міста для вирішення важливих справ",
+                    "Спадкове земельне володіння князів та бояр",
+                    "Чітко визначений розмір податку, запроваджений княгинею Ольгою"
+                ],
+                correct: 0,
+                explanation: "Полюддя — осінньо-зимовий об'їзд князем із дружиною підвладних земель для збору данини («по людях»)."
+            },
+            {
+                category: "Реформи княгині Ольги (946 р.)",
+                term: "Погости та уроки",
+                question: "Як називалися спеціально визначені місця збору данини, запроваджені княгинею Ольгою?",
+                options: ["Погости", "Вотчини", "Слободи", "Десятини"],
+                correct: 0,
+                explanation: "Уроки — фіксовані норми данини, а погости — укріплені пункти, куди населення привозило данину та де чинився князівський суд."
+            },
+            {
+                category: "Історична географія та торгівля",
+                term: "«Шлях із варягів у греки»",
+                question: "Які два моря з'єднував головний транс'європейський торговельний шлях Русі-України?",
+                options: [
+                    "Балтійське (Варязьке) море та Чорне (Руське) море",
+                    "Чорне море та Каспійське море",
+                    "Балтійське море та Адріатичне море",
+                    "Біле море та Азовське море"
+                ],
+                correct: 0,
+                explanation: "«Шлях із варягів у греки» проходив по р. Нева — оз. Ладозьке — р. Волхов — оз. Ільмень — р. Ловать — волоком до Дніпра — Чорне море — Константинополь."
+            },
+            {
+                category: "Земельна власність Русі",
+                term: "Вотчина",
+                question: "Що таке «вотчина» в соціально-економічному житті Русі-України?",
+                options: [
+                    "Велике приватне земельне володіння, яке передавалося у спадок від батька до сина",
+                    "Тимчасове земельне володіння за військову службу без права продажу",
+                    "Земля сільської общини (верві)",
+                    "Церковний податок на утримання митрополії"
+                ],
+                correct: 0,
+                explanation: "Вотчина (від слова «отчина» — батьківщина) — безумовне спадкове земельне володіння князів, бояр і монастирів."
+            },
+            {
+                category: "Соціальна структура Русі",
+                term: "Смерди",
+                question: "Яку категорію населення Русі-України позначав термін «смерди»?",
+                options: [
+                    "Особисто вільних селян-общинників, які мали власне господарство і сплачували данину державі",
+                    "Повноправних рабів, які не мали жодного майна",
+                    "Збіднілих селян, які взяли позику («купу») і відробляли її",
+                    "Великих землевласників із князівського оточення"
+                ],
+                correct: 0,
+                explanation: "Смерди становили основну масу вільного сільського населення Русі, об'єднаного в територіальні громади — верві."
+            },
+            {
+                category: "Соціальна структура за «Руською правдою»",
+                term: "Закупи",
+                question: "Хто такі «закупи» за збірником законів «Руська правда»?",
+                options: [
+                    "Тимчасово залежні селяни, які взяли в землевласника позику («купу») і працювали на нього до повернення боргу",
+                    "Іноземні купці, які приїздили торгувати на київський Поділ",
+                    "Люди, які вийшли зі свого соціального стану (розорені купці, викуплені холопи)",
+                    "Воїни молодшої князівської дружини"
+                ],
+                correct: 0,
+                explanation: "Закупи залишалися вільними людьми, але тимчасово працювали в господарстві кредитора за позику («купу»)."
+            },
+            {
+                category: "Соціальна структура за «Руською правдою»",
+                term: "Рядовичі",
+                question: "На якій підставі потрапляли в залежність «рядовичі»?",
+                options: [
+                    "На підставі укладеного письмового або усного договору («ряду») про найм на роботу",
+                    "Через потрапляння в полон під час війни",
+                    "Через несплату церковної десятини",
+                    "За вироком князівського суду за вбивство"
+                ],
+                correct: 0,
+                explanation: "Рядовичі укладали із землевласником договір («ряд») про умови праці та проживання."
+            },
+            {
+                category: "Соціальна структура Русі",
+                term: "Ізгої",
+                question: "Кого в Русі-Україні називали «ізгоями»?",
+                options: [
+                    "Людей, які втратили зв'язок зі своєю попередньою соціальною групою чи громадою (викуплені холопи, розорені купці, неписьменні поповичі)",
+                    "Князівських збирачів податків і судових штрафів (вірників)",
+                    "Варязьких найманців у дружині князя",
+                    "Керівників міського ополчення"
+                ],
+                correct: 0,
+                explanation: "Ізгої («вижиті» зі свого стану) перебували під особливим захистом церкви."
+            },
+            {
+                category: "Правова система Русі-України",
+                term: "«Руська правда»",
+                question: "Яке покарання за вбивство замінила «Правда Ярославичів» (1072 р.) замість кровної помсти?",
+                options: [
+                    "Грошовий штраф на користь князя — «віру»",
+                    "Смертну кару через спалення",
+                    "Довічне заслання до Візантії",
+                    "Обов'язкове постриження в ченці"
+                ],
+                correct: 0,
+                explanation: "«Правда Ярославичів» скасувала кровну помсту й замінила її диференційованим грошовим штрафом — вірою (за вбивство боярського тіуна — 80 гривень, за смерда чи холопа — 5 гривень)."
+            },
+            {
+                category: "Політичний устрій міст Русі",
+                term: "Віче",
+                question: "Яку роль відігравало «віче» в політичному житті Київської держави (особливо у XI–XII ст.)?",
+                options: [
+                    "Народні збори вільних дорослих жителів міста, які вирішували питання війни і миру, запрошували або виганяли князів",
+                    "Таємна рада митрополита та єпископів",
+                    "Колегія іноземних послів у Києві",
+                    "Військовий трибунал дружини"
+                ],
+                correct: 0,
+                explanation: "Віче (наприклад, у Києві 1068 та 1113 рр.) було важливим органом міського самоврядування та обмежувало владу князя."
+            },
+            {
+                category: "Знать Русі-України",
+                term: "Бояри",
+                question: "Хто такі «бояри» у соціально-політичній структурі Русі?",
+                options: [
+                    "Привілейований панівний стан великих землевласників-вотчинників, старші дружинники та радники князя",
+                    "Залежні селяни, які працювали на князівському домені",
+                    "Ремісники київського Подолу",
+                    "Збирачі данини в Золотій Орді"
+                ],
+                correct: 0,
+                explanation: "Бояри формувалися зі старшої дружини та місцевої племінної знаті, володіли вотчинами і входили до боярської ради при князі."
+            },
+            {
+                category: "Етапи розвитку Русі-України",
+                term: "Політична роздробленість (з 1132 р.)",
+                question: "Що було головною соціально-економічною причиною політичної роздробленості Русі у XII ст.?",
+                options: [
+                    "Зростання великого боярського вотчинного землеволодіння та економічне зміцнення окремих удільних князівств",
+                    "Масове переселення слов'ян на Балкани",
+                    "Повне зникнення християнства на Русі",
+                    "Запровадження кріпосного права"
+                ],
+                correct: 0,
+                explanation: "Місцеві бояри-вотчинники та удільні князі мали власні економічні та військові ресурси й більше не потребували сильної центральної влади Києва."
+            },
+            {
+                category: "Золотоординське ярмо (з 1240 р.)",
+                term: "Баскаки",
+                question: "Які функції виконували монгольські намісники — «баскаки» — на землях Русі?",
+                options: [
+                    "Контролювали діяльність місцевих князів, проводили переписи населення та збирали данину («вихід»)",
+                    "Очолювали православну церкву в Києві",
+                    "Будували оборонні замки на західних кордонах",
+                    "Керували торгівлею на Балтійському морі"
+                ],
+                correct: 0,
+                explanation: "Баскаки — представники золотоординського хана із військовими загонами, які стежили за сплатою данини та лояльністю князів."
+            },
+            {
+                category: "Золотоординське ярмо (з 1240 р.)",
+                term: "Ярлик",
+                question: "Що таке «ярлик» у відносинах руських князів із Золотою Ордою?",
+                options: [
+                    "Ханська грамота, що підтверджувала право руського князя на управління своїм князівством",
+                    "Щорічний грошовий податок на користь Золотої Орди",
+                    "Назва монгольського важкоозброєного вершника",
+                    "Грамота про звільнення селян від повинностей"
+                ],
+                correct: 0,
+                explanation: "Для отримання ярлика на княжіння руські князі мусили їхати на уклін до столиці Золотої Орди — міста Сарай."
+            }
+        ];
+
+        /* -------------------------------------------------------------------------
+           5. РЕЖИМ 5: «⏳ ХРОНОЛОГІЧНИЙ БАТЛ» (10 РАУНДІВ × 4 ПОДІЇ ТЕМИ 3)
+           ------------------------------------------------------------------------- */
+        const CHRONO_ROUNDS_DATA = [
+            {
+                title: "Раунд 1: Становлення Київської держави (IX — початок X ст.)",
+                events: [
+                    { id: "r1_1", text: "Перший морський похід князя Аскольда на Константинополь", year: "860 р." },
+                    { id: "r1_2", text: "Убивство Аскольда й Діра та утвердження князя Олега в Києві", year: "882 р." },
+                    { id: "r1_3", text: "Переможний похід князя Олега на Константинополь («щит на воротах»)", year: "907 р." },
+                    { id: "r1_4", text: "Повстання деревлян та загибель князя Ігоря під Іскоростенем", year: "945 р." }
+                ],
+                explanation: "860 р. (похід Аскольда) → 882 р. (об'єднання Русі Олегом) → 907 р. (похід на Царгород) → 945 р. (загибель Ігоря)."
+            },
+            {
+                title: "Раунд 2: Реформи Ольги та походи Святослава (середина X ст.)",
+                events: [
+                    { id: "r2_1", text: "Запровадження княгинею Ольгою «уроків» і «погостів»", year: "946 р." },
+                    { id: "r2_2", text: "Дипломатичний візит княгині Ольги до Константинополя та хрещення", year: "957 р." },
+                    { id: "r2_3", text: "Розгром князем Святославом Хозарського каганату", year: "965 р." },
+                    { id: "r2_4", text: "Оборона Доростола та загибель Святослава біля дніпровських порогів", year: "971–972 рр." }
+                ],
+                explanation: "946 р. (податкова реформа Ольги) → 957 р. (візит до Царгорода) → 965 р. (розгром Хозарії) → 972 р. (загибель Святослава)."
+            },
+            {
+                title: "Раунд 3: Правління Володимира Великого (980–1015 рр.)",
+                events: [
+                    { id: "r3_1", text: "Відвоювання Володимиром Великим Червенських градів у Польщі", year: "981 р." },
+                    { id: "r3_2", text: "Запровадження християнства як державної релігії Русі-України", year: "988 р." },
+                    { id: "r3_3", text: "Завершення спорудження Десятинної церкви в Києві", year: "996 р." },
+                    { id: "r3_4", text: "Початок князівської усобиці після смерті Володимира Великого", year: "1015 р." }
+                ],
+                explanation: "981 р. (Червенські гради) → 988 р. (Хрещення Русі) → 996 р. (Десятинна церква) → 1015 р. (смерть Володимира)."
+            },
+            {
+                title: "Раунд 4: Доба Ярослава Мудрого (1019–1054 рр.)",
+                events: [
+                    { id: "r4_1", text: "Вирішальна перемога Ярослава над Святополком Окаянним на річці Альті", year: "1019 р." },
+                    { id: "r4_2", text: "Лиственська битва та поділ Русі по Дніпру між Ярославом і Мстиславом", year: "1024 р." },
+                    { id: "r4_3", text: "Остаточний розгром печенігів під Києвом", year: "1036 р." },
+                    { id: "r4_4", text: "Поставлення Іларіона першим митрополитом Київським із русичів", year: "1051 р." }
+                ],
+                explanation: "1019 р. (битва на Альті) → 1024 р. (Лиственська битва) → 1036 р. (розгром печенігів) → 1051 р. (митрополит Іларіон)."
+            },
+            {
+                title: "Раунд 5: Пам'ятки архітектури та книжності XI ст.",
+                events: [
+                    { id: "r5_1", text: "Завершення будівництва Десятинної церкви в Києві", year: "996 р." },
+                    { id: "r5_2", text: "Закладення Софійського собору та Золотих воріт у Києві", year: "1037 р." },
+                    { id: "r5_3", text: "Створення найдавнішої датованої книги — Остромирового Євангелія", year: "1056–1057 рр." },
+                    { id: "r5_4", text: "Укладення «Ізборника Святослава» з родинним портретом князя", year: "1073 р." }
+                ],
+                explanation: "996 р. (Десятинна церква) → 1037 р. (Софія Київська) → 1056–1057 рр. (Остромирове Євангеліє) → 1073 р. (Ізборник Святослава)."
+            },
+            {
+                title: "Раунд 6: Тріумвірат Ярославичів та князівські з'їзди (1054–1097 рр.)",
+                events: [
+                    { id: "r6_1", text: "Заповіт Ярослава Мудрого та запровадження принципу сеньйорату", year: "1054 р." },
+                    { id: "r6_2", text: "Поразка Ярославичів від половців на річці Альті та повстання в Києві", year: "1068 р." },
+                    { id: "r6_3", text: "Укладення «Правди Ярославичів» (скасування кровної помсти)", year: "1072 р." },
+                    { id: "r6_4", text: "Любецький з'їзд князів («Кожен хай держить отчину свою»)", year: "1097 р." }
+                ],
+                explanation: "1054 р. (заповіт Ярослава) → 1068 р. (київське повстання) → 1072 р. («Правда Ярославичів») → 1097 р. (Любецький з'їзд)."
+            },
+            {
+                title: "Раунд 7: Правління Володимира Мономаха та Мстислава Великого (поч. XII ст.)",
+                events: [
+                    { id: "r7_1", text: "Повстання в Києві та запрошення на престол Володимира Мономаха", year: "1113 р." },
+                    { id: "r7_2", text: "Укладення Нестором Літописцем «Повісті минулих літ»", year: "1113 р." },
+                    { id: "r7_3", text: "Початок княжіння у Києві Мстислава Великого", year: "1125 р." },
+                    { id: "r7_4", text: "Смерть Мстислава Великого та остаточний перехід Русі до роздробленості", year: "1132 р." }
+                ],
+                explanation: "1113 р. (воцаріння Мономаха та «Повість минулих літ») → 1125 р. (Мстислав Великий) → 1132 р. (початок роздробленості)."
+            },
+            {
+                title: "Раунд 8: Доба політичної роздробленості (XII ст.)",
+                events: [
+                    { id: "r8_1", text: "Смерть Мстислава Великого та розпад єдиної Київської держави", year: "1132 р." },
+                    { id: "r8_2", text: "Захоплення та пограбування Києва володимиро-суздальським князем Андрієм Боголюбським", year: "1169 р." },
+                    { id: "r8_3", text: "Невдалий похід новгород-сіверського князя Ігоря Святославича на половців", year: "1185 р." },
+                    { id: "r8_4", text: "Перша писемна згадка назви «Україна» в Київському літописі", year: "1187 р." }
+                ],
+                explanation: "1132 р. (початок роздробленості) → 1169 р. (погром Києва А. Боголюбським) → 1185 р. (похід Ігоря) → 1187 р. (перша згадка «України»)."
+            },
+            {
+                title: "Раунд 9: Монгольська навала на землі Русі-України (1223–1240 рр.)",
+                events: [
+                    { id: "r9_1", text: "Перша битва русько-половецького війська з монголами на річці Калці", year: "1223 р." },
+                    { id: "r9_2", text: "Зруйнування монгольським військом хана Батия Переяслава та Чернігова", year: "1239 р." },
+                    { id: "r9_3", text: "Героїчна оборона Києва під проводом воєводи Дмитра та падіння міста", year: "грудень 1240 р." },
+                    { id: "r9_4", text: "Вторгнення монголів на землі Галицько-Волинського князівства та Центральної Європи", year: "1241 р." }
+                ],
+                explanation: "1223 р. (битва на Калці) → 1239 р. (зруйнування Переяслава й Чернігова) → грудень 1240 р. (падіння Києва) → 1241 р. (похід на захід)."
+            },
+            {
+                title: "Раунд 10: Мега-хронологія всієї Теми 3 НМТ",
+                events: [
+                    { id: "r10_1", text: "Об'єднання Північної та Південної Русі князем Олегом", year: "882 р." },
+                    { id: "r10_2", text: "Запровадження християнства як державної релігії Володимиром Великим", year: "988 р." },
+                    { id: "r10_3", text: "Любецький з'їзд князів", year: "1097 р." },
+                    { id: "r10_4", text: "Захоплення Києва військами монгольського хана Батия", year: "1240 р." }
+                ],
+                explanation: "882 р. (Олег) → 988 р. (Володимир) → 1097 р. (Любецький з'їзд) → 1240 р. (монгольська навала)."
+            }
+        ];
+
+        /* -------------------------------------------------------------------------
+           6. РЕЖИМ 6: «🗂️ ФЛЕШ-КАРТКИ ПАМ'ЯТІ» (20 КАРТОК ТЕМИ 3)
+           ------------------------------------------------------------------------- */
+        const FLASHCARDS_LIST = [
+            {
+                id: "fc_1",
+                cat: "dates",
+                catLabel: "Дата",
+                front: "860 рік",
+                sub: "Зовнішня політика Києва",
+                def: "Перший відомий морський похід київського князя Аскольда на Константинополь (200 кораблів), укладення вигідного договору з Візантією та «Аскольдове хрещення».",
+                marker: "Аскольд, 200 кораблів, Константинополь, перший договір із Візантією."
+            },
+            {
+                id: "fc_2",
+                cat: "dates",
+                catLabel: "Дата",
+                front: "882 рік",
+                sub: "Утворення єдиної держави",
+                def: "Захоплення Києва новгородським князем Олегом (убивство Аскольда й Діра) та об'єднання Північної і Південної Русі зі столицею в Києві.",
+                marker: "«Хай буде се мати городам руським» — князь Олег."
+            },
+            {
+                id: "fc_3",
+                cat: "princes",
+                catLabel: "Князі",
+                front: "Княгиня Ольга (945–964 рр.)",
+                sub: "Реформаторка та дипломатка",
+                def: "Перша жінка-правителька Русі. Провела податкову реформу («уроки» та «погости»), у 957 р. здійснила візит до Константинополя й прийняла хрещення (Олена).",
+                marker: "Уроки, погости, Іскоростень, 957 р. — Константинополь."
+            },
+            {
+                id: "fc_4",
+                cat: "princes",
+                catLabel: "Князі",
+                front: "Святослав Ігорович (964–972 рр.)",
+                sub: "Князь-воїн",
+                def: "Розгромив Хозарський каганат (965 р.) та Волзьку Булгарію, вів Балканські війни з Візантією (оборона Доростола), загинув від печенігів на дніпровських порогах (972 р.).",
+                marker: "«Іду на ви!», «Хочу жити в Переяславці на Дунаї»."
+            },
+            {
+                id: "fc_5",
+                cat: "dates",
+                catLabel: "Дата",
+                front: "988 рік",
+                sub: "Цивілізаційний вибір Русі",
+                def: "Запровадження князем Володимиром Великим християнства візантійського обряду як державної релігії Русі-України. Масове хрещення киян у Дніпрі.",
+                marker: "Володимир Великий, Корсунь, Дніпро, Київська митрополія."
+            },
+            {
+                id: "fc_6",
+                cat: "dates",
+                catLabel: "Дата",
+                front: "1036 рік",
+                sub: "Оборона південних кордонів",
+                def: "Остаточний розгром печенігів під стінами Києва великим князем Ярославом Мудрим. На честь цієї перемоги закладено Софійський собор (1037 р.).",
+                marker: "Ярослав Мудрий, печеніги, закладення Софії Київської."
+            },
+            {
+                id: "fc_7",
+                cat: "princes",
+                catLabel: "Князі",
+                front: "Ярослав Мудрий (1019–1054 рр.)",
+                sub: "«Тесть Європи»",
+                def: "Доба найвищого розквіту Русі: укладення «Правди Ярослава», заснування першої бібліотеки, зведення Золотих воріт і Софії Київської, поставлення митрополита Іларіона (1051 р.).",
+                marker: "1036, 1037, 1051, 1054 рр. — закріплення сеньйорату в заповіті."
+            },
+            {
+                id: "fc_8",
+                cat: "culture",
+                catLabel: "Культура",
+                front: "Десятинна церква (989–996 рр.)",
+                sub: "Архітектура Києва",
+                def: "Перший кам'яний храм Русі-України, збудований за Володимира Великого, який виділив на нього десяту частину князівських прибутків. Зруйнована монголами у 1240 р.",
+                marker: "Перший мурований храм, десята частина прибутків, 989–996 рр."
+            },
+            {
+                id: "fc_9",
+                cat: "culture",
+                catLabel: "Культура",
+                front: "Софійський собор, Оранта та Вседержитель (XI ст.)",
+                sub: "Світова спадщина ЮНЕСКО",
+                def: "Головний митрополичий храм Русі, споруджений Ярославом Мудрим (1037 р.). У центральному куполі розміщена мозаїка Христа Вседержителя, а в головній апсиді — Богоматері Оранти («Непорушна Стіна»).",
+                marker: "1037 р., Ярослав Мудрий, мозаїки «Оранта» та «Христос Вседержитель»."
+            },
+            {
+                id: "fc_10",
+                cat: "culture",
+                catLabel: "Культура",
+                front: "Остромирове Євангеліє та Ізборник Святослава",
+                sub: "Книжкова мініатюра XI ст.",
+                def: "Остромирове Євангеліє (1056–1057 рр.) — найдавніша датована книга Русі (диякон Григорій). Ізборник Святослава (1073 р.) містить родинний портрет князя Святослава Ярославича із сім'єю.",
+                marker: "1056–1057 рр. (євангелісти) та 1073 р. (родина Святослава)."
+            },
+            {
+                id: "fc_11",
+                cat: "culture",
+                catLabel: "Культура",
+                front: "«Слово про закон і благодать» (1051 р.)",
+                sub: "Література та філософія",
+                def: "Оригінальний філософсько-богословський трактат першого митрополита Київського з русичів Іларіона, у якому прославляються Володимир Великий та Ярослав Мудрий.",
+                marker: "Митрополит Іларіон (1051 р.), прославлення Русі."
+            },
+            {
+                id: "fc_12",
+                cat: "dates",
+                catLabel: "Дата",
+                front: "1097 рік",
+                sub: "Любецький з'їзд князів",
+                def: "З'їзд руських князів у Любечі, скликаний за ініціативи Володимира Мономаха, який припинив усобиці та проголосив принцип спадкового володіння («кожен хай держить отчину свою»).",
+                marker: "Любеч, 1097 р., «Кожен хай держить отчину свою»."
+            },
+            {
+                id: "fc_13",
+                cat: "princes",
+                catLabel: "Князі",
+                front: "Володимир Мономах (1113–1125 рр.)",
+                sub: "Великий князь Київський",
+                def: "Запрошений киянами після повстання 1113 р., видав «Устав» (обмежив відсотки лихварів), організував хрестові походи проти половців, написав «Повчання дітям».",
+                marker: "1113 р., «Устав», «Повчання дітям», походи проти половців."
+            },
+            {
+                id: "fc_14",
+                cat: "dates",
+                catLabel: "Дата",
+                front: "1113 рік",
+                sub: "«Повість минулих літ» та повстання",
+                def: "Рік створення ченцем Києво-Печерського монастиря Нестором Літописцем найдавнішого літописного зводу «Повість минулих літ» та воцаріння Володимира Мономаха в Києві.",
+                marker: "Нестор Літописець, «Звідки пішла Руська земля...», 1113 р."
+            },
+            {
+                id: "fc_15",
+                cat: "dates",
+                catLabel: "Дата",
+                front: "1187 рік",
+                sub: "Перша згадка назви «Україна»",
+                def: "У Київському літописі під 1187 роком уперше зафіксовано назву «Україна» у зв'язку зі смертю переяславського князя Володимира Глібовича.",
+                marker: "1187 р., Переяславщина, «За ним же Україна багато потужила»."
+            },
+            {
+                id: "fc_16",
+                cat: "terms",
+                catLabel: "Терміни",
+                front: "Вотчина",
+                sub: "Земельна власність",
+                def: "Приватне земельне володіння князів, бояр чи монастирів, яке передавалося у спадок від батька до сина (на відміну від умовного землеволодіння).",
+                marker: "Спадкове землеволодіння, економічна основа політичної роздробленості."
+            },
+            {
+                id: "fc_17",
+                cat: "terms",
+                catLabel: "Терміни",
+                front: "Смерди, закупи, рядовичі, ізгої",
+                sub: "Соціальні стани Русі",
+                def: "Смерди — вільні селяни-общинники; закупи — тимчасово залежні через позику («купу»); рядовичі — залежні за договором («рядом»); ізгої — люди поза своєю соціальною групою.",
+                marker: "Категорії населення за «Руською правдою»."
+            },
+            {
+                id: "fc_18",
+                cat: "terms",
+                catLabel: "Терміни",
+                front: "«Шлях із варягів у греки»",
+                sub: "Торговельна магістраль",
+                def: "Головний річковий і морський торговельний шлях Русі-України, що з'єднував Балтійське (Варязьке) та Чорне (Руське) моря через Дніпро до Константинополя.",
+                marker: "Балтійське море → Дніпро → Чорне море → Константинополь."
+            },
+            {
+                id: "fc_19",
+                cat: "dates",
+                catLabel: "Дата",
+                front: "1223 рік",
+                sub: "Битва на річці Калці",
+                def: "Перша битва об'єднаного русько-половецького війська проти монгольських полководців Джебе і Субедея, яка завершилася нищівною поразкою руських князів через їхню роз'єднаність.",
+                marker: "1223 р., річка Калка, перша зустріч із монголами."
+            },
+            {
+                id: "fc_20",
+                cat: "dates",
+                catLabel: "Дата",
+                front: "Грудень 1240 року",
+                sub: "Оборона та падіння Києва",
+                def: "Героїчна оборона Києва під проводом воєводи Дмитра проти багатотисячного війська хана Батия. 6 грудня 1240 р. Київ упав; розпочалося золотоординське ярмо (баскаки, ярлик).",
+                marker: "6 грудня 1240 р., хан Батий, воєвода Дмитро, Десятинна церква."
+            }
+        ];
+
+        /* -------------------------------------------------------------------------
+           7. СТАН ДОДАТКУ ТА НАВІГАЦІЯ
+           ------------------------------------------------------------------------- */
+        let state = {
+            xp: parseInt(localStorage.getItem('hv_rus_t3_xp') || '0', 10),
+            streak: 0,
+            mode: null,
+            pool: [],
+            idx: 0,
+            correct: 0,
+            sessionXp: 0,
+            mistakes: [],
+            answered: false,
+            chronoRound: 0,
+            chronoShuffled: [],
+            chronoSelected: [],
+            chronoLocked: false,
+            flashFilter: 'all',
+            flashIdx: 0,
+            learned: JSON.parse(localStorage.getItem('hv_rus_t3_learned') || '[]')
+        };
+
+        function shuffleArray(list) {
+            const arr = [...list];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function getRank(xp) {
+            if (xp >= 700) return { title: "Великий князь Київський", emoji: "👑" };
+            if (xp >= 450) return { title: "Боярин", emoji: "🛡️" };
+            if (xp >= 250) return { title: "Дружинник", emoji: "⚔️" };
+            if (xp >= 100) return { title: "Літописець", emoji: "📜" };
+            return { title: "Джура", emoji: "🗡️" };
+        }
+
+        function syncHeader() {
+            document.getElementById('xpVal').textContent = state.xp;
+            document.getElementById('streakVal').textContent = state.streak;
+            localStorage.setItem('hv_rus_t3_xp', String(state.xp));
+
+            const rank = getRank(state.xp);
+            document.getElementById('headerRankEmoji').innerHTML = renderAppleEmoji(rank.emoji, 17);
+            document.getElementById('headerRankLabel').textContent = rank.title;
+            document.getElementById('menuRankEmoji').innerHTML = renderAppleEmoji(rank.emoji, 24);
+            document.getElementById('menuRankLabel').textContent = rank.title;
+            document.getElementById('menuLearnedVal').textContent = state.learned.length;
+        }
+
+        function showView(viewId) {
+            ['viewMenu', 'viewQuiz', 'viewChrono', 'viewFlashcards', 'viewResults'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+            document.getElementById(viewId).classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function goHome() {
+            state.mode = null;
+            syncHeader();
+            showView('viewMenu');
+        }
+
+        /* -------------------------------------------------------------------------
+           8. ЗАПУСК РЕЖИМІВ
+           ------------------------------------------------------------------------- */
+        function launchMode(mode) {
+            state.mode = mode;
+            state.idx = 0;
+            state.correct = 0;
+            state.sessionXp = 0;
+            state.mistakes = [];
+            state.answered = false;
+
+            if (mode === 'quotes') {
+                state.pool = shuffleArray(QUOTES_POOL);
+                document.getElementById('quizHeaderLabel').innerHTML = `${renderAppleEmoji('📜', 19)}<span>Літописні цитати НМТ</span>`;
+                showView('viewQuiz');
+                renderQuizItem();
+            } else if (mode === 'rulers') {
+                state.pool = shuffleArray(RULERS_POOL);
+                document.getElementById('quizHeaderLabel').innerHTML = `${renderAppleEmoji('👑', 19)}<span>Бліц: Князі та постаті</span>`;
+                showView('viewQuiz');
+                renderQuizItem();
+            } else if (mode === 'culture') {
+                state.pool = shuffleArray(CULTURE_POOL);
+                document.getElementById('quizHeaderLabel').innerHTML = `${renderAppleEmoji('🏛️', 19)}<span>Культура та пам'ятки НМТ</span>`;
+                showView('viewQuiz');
+                renderQuizItem();
+            } else if (mode === 'terms') {
+                state.pool = shuffleArray(TERMS_POOL);
+                document.getElementById('quizHeaderLabel').innerHTML = `${renderAppleEmoji('🧭', 19)}<span>Терміни, стани та картографія</span>`;
+                showView('viewQuiz');
+                renderQuizItem();
+            } else if (mode === 'chrono') {
+                state.chronoRound = 0;
+                showView('viewChrono');
+                renderChronoRound();
+            } else if (mode === 'flashcards') {
+                state.flashFilter = 'all';
+                state.flashIdx = 0;
+                showView('viewFlashcards');
+                updateFilterTabsUI();
+                renderFlashCard();
+            }
+        }
+
+        /* -------------------------------------------------------------------------
+           9. МОДАЛЬНЕ ВІКНО ЗБІЛЬШЕННЯ ФОТО ПАМ'ЯТКИ ТА НАДІЙНЕ ЗАВАНТАЖЕННЯ З WIKIMEDIA
+           ------------------------------------------------------------------------- */
+        const WIKI_CACHE = {};
+
+        async function loadWikimediaPhoto(imgEl, wikiFile, wikiSearch) {
+            const cacheKey = wikiFile || wikiSearch;
+            if (!cacheKey) return false;
+            if (WIKI_CACHE[cacheKey]) {
+                imgEl.src = WIKI_CACHE[cacheKey];
+                return true;
+            }
+            try {
+                if (wikiFile) {
+                    const directApi = `https://commons.wikimedia.org/w/api.php?action=query&titles=File:${encodeURIComponent(wikiFile)}&prop=imageinfo&iiprop=url&iiurlwidth=850&format=json&origin=*`;
+                    const res = await fetch(directApi);
+                    const data = await res.json();
+                    const page = Object.values(data?.query?.pages || {})[0];
+                    const ii = page?.imageinfo?.[0];
+                    const resolvedUrl = ii?.thumburl || ii?.url;
+                    if (resolvedUrl) {
+                        WIKI_CACHE[cacheKey] = resolvedUrl;
+                        imgEl.src = resolvedUrl;
+                        imgEl.dataset.fullUrl = ii?.url || resolvedUrl;
+                        return true;
+                    }
+                }
+                if (wikiSearch) {
+                    const searchApi = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(wikiSearch)}&gsrnamespace=6&gsrlimit=4&prop=imageinfo&iiprop=url&iiurlwidth=850&format=json&origin=*`;
+                    const sRes = await fetch(searchApi);
+                    const sData = await sRes.json();
+                    const pages = Object.values(sData?.query?.pages || {});
+                    for (const p of pages) {
+                        const ii = p?.imageinfo?.[0];
+                        if (ii && (ii.thumburl || ii.url)) {
+                            const url = ii.thumburl || ii.url;
+                            WIKI_CACHE[cacheKey] = url;
+                            imgEl.src = url;
+                            imgEl.dataset.fullUrl = ii.url || url;
+                            return true;
+                        }
+                    }
+                }
+            } catch (err) {}
+            return false;
+        }
+
+        async function handleCultureImgError(imgEl) {
+            if (!imgEl.dataset.retried) {
+                imgEl.dataset.retried = 'true';
+                const ok = await loadWikimediaPhoto(imgEl, imgEl.dataset.wikiFile, imgEl.dataset.wikiSearch);
+                if (ok) return;
+            }
+            imgEl.style.display = 'none';
+            if (imgEl.nextElementSibling) {
+                imgEl.nextElementSibling.style.display = 'flex';
+            }
+            const zoomBtn = imgEl.parentElement?.querySelector('.zoom-photo-btn');
+            if (zoomBtn) zoomBtn.style.display = 'none';
+        }
+
+        function openPhotoModal(imgOrUrl, caption) {
+            const modal = document.getElementById('photoLightbox');
+            const src = typeof imgOrUrl === 'string'
+                ? imgOrUrl
+                : (imgOrUrl.dataset.fullUrl || imgOrUrl.currentSrc || imgOrUrl.src);
+            document.getElementById('lightboxImg').src = src;
+            document.getElementById('lightboxCaption').textContent = caption;
+            modal.classList.remove('hidden');
+        }
+
+        function closePhotoModal() {
+            document.getElementById('photoLightbox').classList.add('hidden');
+            document.getElementById('lightboxImg').src = '';
+        }
+
+        /* -------------------------------------------------------------------------
+           10. ЛОГІКА УНІВЕРСАЛЬНОГО КВІЗУ
+           ------------------------------------------------------------------------- */
+        function reshuffleActiveQuiz() {
+            if (!state.pool.length) return;
+            state.pool = shuffleArray(state.pool);
+            state.idx = 0;
+            state.correct = 0;
+            state.sessionXp = 0;
+            state.mistakes = [];
+            renderQuizItem();
+        }
+
+        function renderQuizItem() {
+            state.answered = false;
+            const item = state.pool[state.idx];
+            const total = state.pool.length;
+
+            document.getElementById('quizStepCounter').textContent = `${state.idx + 1} / ${total}`;
+            document.getElementById('quizProgressFill').style.width = `${Math.round(((state.idx + 1) / total) * 100)}%`;
+
+            const expPanel = document.getElementById('quizExplanationPanel');
+            expPanel.classList.add('hidden');
+
+            const cardHost = document.getElementById('quizQuestionCard');
+            if (item.quote) {
+                cardHost.innerHTML = `
+                    <div class="editorial-card p-5 sm:p-7 space-y-4">
+                        <div class="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-burgundy">
+                            ${renderAppleEmoji('📜', 16)}
+                            <span>${item.source}</span>
+                        </div>
+                        <blockquote class="text-sm sm:text-base md:text-[17px] italic font-medium text-ink leading-relaxed border-l-2 border-burgundy pl-4">
+                            ${item.quote}
+                        </blockquote>
+                        <p class="pt-1 font-extrabold text-sm sm:text-base text-olive">
+                            ${item.question}
+                        </p>
+                    </div>
+                `;
+            } else if (item.imageUrl) {
+                const safeCaption = item.fallbackLabel.replace(/'/g, "\\'");
+                const cacheKey = item.wikiFile || item.wikiSearch;
+                const initialSrc = WIKI_CACHE[cacheKey] || item.imageUrl;
+                cardHost.innerHTML = `
+                    <div class="editorial-card p-5 sm:p-7 space-y-4">
+                        <div class="flex flex-col sm:flex-row items-center gap-5">
+                            <div class="w-full sm:w-60 h-52 bg-parchment border border-borderLine rounded-[16px] overflow-hidden shrink-0 flex items-center justify-center relative group">
+                                <img
+                                    id="activeCulturePhoto"
+                                    src="${initialSrc}"
+                                    data-wiki-file="${item.wikiFile || ''}"
+                                    data-wiki-search="${item.wikiSearch || ''}"
+                                    alt="${item.fallbackLabel}"
+                                    referrerpolicy="no-referrer"
+                                    onclick="openPhotoModal(this, '${safeCaption}')"
+                                    class="cursor-zoom-in transition-transform duration-300 group-hover:scale-105"
+                                    style="object-fit: cover; width: 100%; height: 100%;"
+                                    onerror="handleCultureImgError(this)"
+                                />
+                                <div style="display: none;" class="w-full h-full p-3.5 flex-col items-center justify-center text-center text-xs font-semibold text-olive bg-parchment">
+                                    <span class="mb-1.5">${renderAppleEmoji('🏛️', 28)}</span>
+                                    <span>${item.fallbackLabel}</span>
+                                </div>
+                                <button
+                                    type="button"
+                                    onclick="openPhotoModal(document.getElementById('activeCulturePhoto'), '${safeCaption}')"
+                                    class="zoom-photo-btn absolute bottom-2 right-2 bg-cream/95 hover:bg-olive hover:text-cream text-olive border border-borderLine px-2.5 py-1 rounded-[10px] text-[11px] font-bold shadow-sm inline-flex items-center gap-1">
+                                    ${renderAppleEmoji('🔍', 13)}
+                                    <span>Збільшити</span>
+                                </button>
+                            </div>
+                            <div class="space-y-2 text-center sm:text-left">
+                                <span class="inline-block bg-burgundy/10 text-burgundy text-[11px] font-bold px-3 py-0.5 rounded-full">
+                                    ${item.title}
+                                </span>
+                                <p class="text-xs sm:text-sm text-ink/90 leading-relaxed font-medium">
+                                    ${item.description}
+                                </p>
+                            </div>
+                        </div>
+                        <p class="pt-2 border-t border-borderLine font-extrabold text-sm sm:text-base text-olive">
+                            ${item.question}
+                        </p>
+                    </div>
+                `;
+                if (!WIKI_CACHE[cacheKey]) {
+                    const activeImg = document.getElementById('activeCulturePhoto');
+                    if (activeImg) loadWikimediaPhoto(activeImg, item.wikiFile, item.wikiSearch);
+                }
+            } else if (item.category) {
+                cardHost.innerHTML = `
+                    <div class="editorial-card p-5 sm:p-7 space-y-3">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="inline-block bg-olive/10 text-olive text-[11px] font-bold px-3 py-1 rounded-full">
+                                ${item.category}
+                            </span>
+                            <span class="inline-block bg-burgundy/10 text-burgundy text-[11px] font-bold px-3 py-1 rounded-full">
+                                Поняття: ${item.term}
+                            </span>
+                        </div>
+                        <p class="pt-1 font-extrabold text-base sm:text-lg text-ink leading-snug">
+                            ${item.question}
+                        </p>
+                    </div>
+                `;
+            } else {
+                cardHost.innerHTML = `
+                    <div class="editorial-card p-5 sm:p-7 space-y-3.5">
+                        <span class="inline-block bg-olive/10 text-olive text-[11px] font-bold px-3 py-1 rounded-full">
+                            ${item.badge}
+                        </span>
+                        <p class="text-sm sm:text-base font-medium text-ink leading-relaxed">
+                            ${item.fact}
+                        </p>
+                        <p class="pt-1 font-extrabold text-sm sm:text-base text-burgundy">
+                            ${item.question}
+                        </p>
+                    </div>
+                `;
+            }
+
+            const mapped = item.options.map((text, idx) => ({
+                text,
+                isRight: idx === item.correct
+            }));
+            const shuffledOpts = shuffleArray(mapped);
+
+            const letters = ['А', 'Б', 'В', 'Г'];
+            const optsHost = document.getElementById('quizOptionsContainer');
+            optsHost.innerHTML = shuffledOpts.map((opt, idx) => `
+                <button
+                    onclick="selectQuizOption(this, ${opt.isRight})"
+                    data-right="${opt.isRight}"
+                    class="q-opt btn-editorial editorial-card text-left p-4 flex items-center gap-3.5 hover:border-olive">
+                    <span class="w-8 h-8 rounded-[10px] bg-parchment border border-borderLine text-olive font-extrabold text-xs flex items-center justify-center shrink-0">
+                        ${letters[idx]}
+                    </span>
+                    <span class="text-xs sm:text-sm font-semibold text-ink leading-snug">
+                        ${opt.text}
+                    </span>
+                </button>
+            `).join('');
+        }
+
+        function selectQuizOption(btn, isCorrect) {
+            if (state.answered) return;
+            state.answered = true;
+
+            const allBtns = document.querySelectorAll('.q-opt');
+            allBtns.forEach(b => {
+                b.disabled = true;
+                b.classList.remove('hover:border-olive');
+                if (b.dataset.right === 'true') {
+                    b.classList.add('bg-olive/10', 'border-olive', 'text-olive');
+                }
+            });
+
+            const item = state.pool[state.idx];
+            const expPanel = document.getElementById('quizExplanationPanel');
+            const expIcon = document.getElementById('expIcon');
+            const expTitle = document.getElementById('expTitle');
+            const expBody = document.getElementById('expBody');
+
+            if (isCorrect) {
+                state.correct++;
+                state.streak++;
+                const basePoints = state.mode === 'culture' ? 20 : 15;
+                const streakBonus = state.streak >= 3 ? 5 : 0;
+                const earned = basePoints + streakBonus;
+
+                state.xp += earned;
+                state.sessionXp += earned;
+
+                expPanel.className = "rounded-[18px] p-5 border animate-reveal bg-olive/10 border-olive text-olive";
+                expIcon.innerHTML = renderAppleEmoji('✅', 24);
+                expTitle.innerHTML = streakBonus > 0
+                    ? `<span class="inline-flex items-center gap-1.5"><span>Правильно! +${earned} XP (серія ${state.streak})</span>${renderAppleEmoji('🔥', 17)}</span>`
+                    : `Правильно! +${earned} XP`;
+            } else {
+                state.streak = 0;
+                btn.classList.add('bg-burgundy/10', 'border-burgundy', 'text-burgundy');
+
+                const rightText = item.options[item.correct];
+                state.mistakes.push(item);
+
+                expPanel.className = "rounded-[18px] p-5 border animate-reveal bg-burgundy/10 border-burgundy text-burgundy";
+                expIcon.innerHTML = renderAppleEmoji('❌', 24);
+                expTitle.textContent = `Правильна відповідь: ${rightText}`;
+            }
+
+            expBody.textContent = item.explanation;
+            expPanel.classList.remove('hidden');
+
+            const contBtn = document.getElementById('quizContinueBtn');
+            contBtn.innerHTML = state.idx === state.pool.length - 1
+                ? `<span>Переглянути результат</span><span>→</span>`
+                : `<span>Продовжити</span><span>→</span>`;
+
+            syncHeader();
+        }
+
+        function advanceQuiz() {
+            state.idx++;
+            if (state.idx < state.pool.length) {
+                renderQuizItem();
+            } else {
+                renderResultsScreen(state.correct, state.pool.length);
+            }
+        }
+
+        /* -------------------------------------------------------------------------
+           11. ЛОГІКА ХРОНОЛОГІЧНОГО БАТЛУ (10 РАУНДІВ)
+           ------------------------------------------------------------------------- */
+        function renderChronoRound() {
+            const round = CHRONO_ROUNDS_DATA[state.chronoRound];
+            state.chronoLocked = false;
+            state.chronoSelected = [];
+
+            document.getElementById('chronoSubtitle').textContent = round.title;
+            document.getElementById('chronoRoundCounter').textContent = `${state.chronoRound + 1} / ${CHRONO_ROUNDS_DATA.length}`;
+            document.getElementById('chronoResultBanner').classList.add('hidden');
+            document.getElementById('chronoNextBtn').classList.add('hidden');
+            document.getElementById('chronoClearBtn').classList.remove('hidden');
+
+            const subBtn = document.getElementById('chronoSubmitBtn');
+            subBtn.classList.remove('hidden');
+            subBtn.disabled = true;
+            subBtn.textContent = "Перевірити порядок (0/4)";
+
+            let mixed = shuffleArray(round.events);
+            while (mixed.every((ev, i) => ev.id === round.events[i].id)) {
+                mixed = shuffleArray(round.events);
+            }
+            state.chronoShuffled = mixed;
+            paintChronoCards(false);
+        }
+
+        function paintChronoCards(evaluated) {
+            const round = CHRONO_ROUNDS_DATA[state.chronoRound];
+            const host = document.getElementById('chronoEventsList');
+
+            host.innerHTML = state.chronoShuffled.map(ev => {
+                const posIndex = state.chronoSelected.indexOf(ev.id);
+                const isSelected = posIndex !== -1;
+
+                let cardStyle = "bg-cream border-borderLine hover:border-olive";
+                let badgeHtml = `<span class="w-8 h-8 rounded-[10px] bg-parchment border border-borderLine text-muted font-bold text-xs flex items-center justify-center shrink-0">•</span>`;
+                let yearPill = "";
+
+                if (!evaluated && isSelected) {
+                    cardStyle = "bg-olive/10 border-olive";
+                    badgeHtml = `<span class="w-8 h-8 rounded-[10px] bg-olive text-cream font-extrabold text-xs flex items-center justify-center shrink-0">${posIndex + 1}</span>`;
+                } else if (evaluated) {
+                    const userRank = posIndex;
+                    const rightRank = round.events.findIndex(item => item.id === ev.id);
+                    const ok = userRank === rightRank;
+
+                    cardStyle = ok ? "bg-olive/10 border-olive" : "bg-burgundy/10 border-burgundy";
+                    badgeHtml = `<span class="w-8 h-8 rounded-[10px] ${ok ? 'bg-olive' : 'bg-burgundy'} text-cream font-extrabold text-xs flex items-center justify-center shrink-0">${userRank + 1}</span>`;
+                    yearPill = `<span class="ml-2 inline-block px-2 py-0.5 rounded-full text-[11px] font-bold ${ok ? 'bg-olive text-cream' : 'bg-burgundy text-cream'}">${ev.year}</span>`;
+                }
+
+                return `
+                    <button
+                        onclick="toggleChronoChoice('${ev.id}')"
+                        ${evaluated ? 'disabled' : ''}
+                        class="btn-editorial w-full text-left border ${cardStyle} p-3.5 sm:p-4 flex items-center gap-3.5">
+                        ${badgeHtml}
+                        <span class="text-xs sm:text-sm font-semibold text-ink leading-snug">
+                            ${ev.text}${yearPill}
+                        </span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function toggleChronoChoice(eventId) {
+            if (state.chronoLocked) return;
+            const existingIdx = state.chronoSelected.indexOf(eventId);
+            if (existingIdx !== -1) {
+                state.chronoSelected.splice(existingIdx, 1);
+            } else if (state.chronoSelected.length < 4) {
+                state.chronoSelected.push(eventId);
+            }
+
+            const count = state.chronoSelected.length;
+            const subBtn = document.getElementById('chronoSubmitBtn');
+            subBtn.disabled = count !== 4;
+            subBtn.textContent = `Перевірити порядок (${count}/4)`;
+
+            paintChronoCards(false);
+        }
+
+        function clearChronoSelection() {
+            if (state.chronoLocked) return;
+            state.chronoSelected = [];
+            const subBtn = document.getElementById('chronoSubmitBtn');
+            subBtn.disabled = true;
+            subBtn.textContent = "Перевірити порядок (0/4)";
+            paintChronoCards(false);
+        }
+
+        function evaluateChronology() {
+            if (state.chronoSelected.length !== 4 || state.chronoLocked) return;
+            state.chronoLocked = true;
+
+            const round = CHRONO_ROUNDS_DATA[state.chronoRound];
+            let exactMatches = 0;
+            state.chronoSelected.forEach((id, idx) => {
+                if (round.events[idx].id === id) exactMatches++;
+            });
+
+            paintChronoCards(true);
+            document.getElementById('chronoSubmitBtn').classList.add('hidden');
+            document.getElementById('chronoClearBtn').classList.add('hidden');
+
+            const nextBtn = document.getElementById('chronoNextBtn');
+            nextBtn.classList.remove('hidden');
+            nextBtn.innerHTML = state.chronoRound === CHRONO_ROUNDS_DATA.length - 1
+                ? `<span>Переглянути результат</span><span>→</span>`
+                : `<span>Наступний раунд</span><span>→</span>`;
+
+            const banner = document.getElementById('chronoResultBanner');
+            const bIcon = document.getElementById('chronoBannerIcon');
+            const bTitle = document.getElementById('chronoBannerTitle');
+            const bDesc = document.getElementById('chronoBannerDesc');
+
+            if (exactMatches === 4) {
+                state.correct++;
+                state.streak++;
+                state.xp += 30;
+                state.sessionXp += 30;
+                banner.className = "rounded-[18px] p-5 border animate-reveal bg-olive/10 border-olive text-olive";
+                bIcon.innerHTML = renderAppleEmoji('✅', 24);
+                bTitle.textContent = "Бездоганна хронологія! +30 XP";
+            } else {
+                state.streak = 0;
+                const partial = exactMatches * 5;
+                state.xp += partial;
+                state.sessionXp += partial;
+                banner.className = "rounded-[18px] p-5 border animate-reveal bg-burgundy/10 border-burgundy text-burgundy";
+                bIcon.innerHTML = renderAppleEmoji('⏳', 24);
+                bTitle.textContent = `Правильних позицій: ${exactMatches} із 4 (+${partial} XP)`;
+            }
+
+            bDesc.textContent = `Правильна послідовність: ${round.explanation}`;
+            banner.classList.remove('hidden');
+            syncHeader();
+        }
+
+        function advanceChrono() {
+            state.chronoRound++;
+            if (state.chronoRound < CHRONO_ROUNDS_DATA.length) {
+                renderChronoRound();
+            } else {
+                renderResultsScreen(state.correct, CHRONO_ROUNDS_DATA.length);
+            }
+        }
+
+        /* -------------------------------------------------------------------------
+           12. ЛОГІКА ФЛЕШ-КАРТОК ПАМ'ЯТІ (20 КАРТОК)
+           ------------------------------------------------------------------------- */
+        function getFilteredDeck() {
+            if (state.flashFilter === 'all') return FLASHCARDS_LIST;
+            return FLASHCARDS_LIST.filter(c => c.cat === state.flashFilter);
+        }
+
+        function setFlashFilter(filter) {
+            state.flashFilter = filter;
+            state.flashIdx = 0;
+            updateFilterTabsUI();
+            renderFlashCard();
+        }
+
+        function updateFilterTabsUI() {
+            document.querySelectorAll('.f-tab').forEach(btn => {
+                const active = btn.dataset.f === state.flashFilter;
+                btn.className = active
+                    ? "f-tab btn-editorial bg-olive text-cream text-xs font-bold px-3 py-1.5"
+                    : "f-tab btn-editorial bg-parchment text-olive text-xs font-bold px-3 py-1.5 hover:bg-borderLine/60";
+            });
+        }
+
+        function renderFlashCard() {
+            const deck = getFilteredDeck();
+            const card = deck[state.flashIdx];
+
+            document.getElementById('flashFrontSide').classList.remove('hidden');
+            document.getElementById('flashBackSide').classList.add('hidden');
+            document.getElementById('flashBackSide').classList.remove('flex');
+
+            document.getElementById('flashPositionBadge').textContent = `${state.flashIdx + 1} / ${deck.length}`;
+            document.getElementById('flashTagBadge').textContent = card.catLabel;
+            document.getElementById('flashFrontTitle').textContent = card.front;
+            document.getElementById('flashFrontSub').textContent = card.sub;
+            document.getElementById('flashBackDef').textContent = card.def;
+            document.getElementById('flashBackMarker').textContent = card.marker;
+
+            const isDone = state.learned.includes(card.id);
+            const statusEl = document.getElementById('flashStatusTag');
+            if (isDone) {
+                statusEl.innerHTML = `${renderAppleEmoji('✅', 14)}<span>Вивчено</span>`;
+                statusEl.className = "text-xs font-bold text-olive inline-flex items-center gap-1";
+            } else {
+                statusEl.innerHTML = `${renderAppleEmoji('💡', 14)}<span>На повторенні</span>`;
+                statusEl.className = "text-xs font-semibold text-muted inline-flex items-center gap-1";
+            }
+
+            const progressPct = Math.round((state.learned.length / FLASHCARDS_LIST.length) * 100);
+            document.getElementById('flashMasteryLabel').textContent = `${state.learned.length} / ${FLASHCARDS_LIST.length} вивчено`;
+            document.getElementById('flashMasteryBar').style.width = `${progressPct}%`;
+        }
+
+        function flipFlashCard() {
+            const front = document.getElementById('flashFrontSide');
+            const back = document.getElementById('flashBackSide');
+            const isFrontVisible = !front.classList.contains('hidden');
+
+            if (isFrontVisible) {
+                front.classList.add('hidden');
+                back.classList.remove('hidden');
+                back.classList.add('flex');
+            } else {
+                back.classList.add('hidden');
+                back.classList.remove('flex');
+                front.classList.remove('hidden');
+            }
+        }
+
+        function nextFlashCard() {
+            const deck = getFilteredDeck();
+            state.flashIdx = (state.flashIdx + 1) % deck.length;
+            renderFlashCard();
+        }
+
+        function prevFlashCard() {
+            const deck = getFilteredDeck();
+            state.flashIdx = (state.flashIdx - 1 + deck.length) % deck.length;
+            renderFlashCard();
+        }
+
+        function markFlashCard(isLearned) {
+            const deck = getFilteredDeck();
+            const card = deck[state.flashIdx];
+
+            if (isLearned) {
+                if (!state.learned.includes(card.id)) {
+                    state.learned.push(card.id);
+                    localStorage.setItem('hv_rus_t3_learned', JSON.stringify(state.learned));
+                    state.xp += 10;
+                    syncHeader();
+                }
+            } else {
+                state.learned = state.learned.filter(id => id !== card.id);
+                localStorage.setItem('hv_rus_t3_learned', JSON.stringify(state.learned));
+                syncHeader();
+            }
+            nextFlashCard();
+        }
+
+        /* -------------------------------------------------------------------------
+           13. ФІНАЛЬНИЙ ЕКРАН РЕЗУЛЬТАТІВ ТА ВІДПРАЦЮВАННЯ ПОМИЛОК
+           ------------------------------------------------------------------------- */
+        function renderResultsScreen(correct, total) {
+            showView('viewResults');
+
+            const pct = total > 0 ? Math.round((correct / total) * 100) : 0;
+            const nmt = pct === 0 ? 100 : Math.round(100 + pct);
+
+            document.getElementById('resAccuracy').textContent = `${pct}%`;
+            document.getElementById('resNmt').textContent = String(nmt);
+            document.getElementById('resXp').textContent = `+${state.sessionXp}`;
+
+            const trophyEl = document.getElementById('resTrophy');
+            const titleEl = document.getElementById('resTitle');
+
+            if (pct >= 85) {
+                trophyEl.innerHTML = renderAppleEmoji('🏆', 56);
+                titleEl.textContent = "Рівень 200 балів! Блискучий результат!";
+            } else if (pct >= 60) {
+                trophyEl.innerHTML = renderAppleEmoji('⚔️', 56);
+                titleEl.textContent = "Гідний результат! Ще трохи практики";
+            } else {
+                trophyEl.innerHTML = renderAppleEmoji('📜', 56);
+                titleEl.textContent = "Гарний старт! Закріпіть матеріал на картках";
+            }
+
+            const rank = getRank(state.xp);
+            document.getElementById('resRankEmoji').innerHTML = renderAppleEmoji(rank.emoji, 24);
+            document.getElementById('resRankName').textContent = rank.title;
+
+            const mistakesBox = document.getElementById('resMistakesBox');
+            const mistakesList = document.getElementById('resMistakesList');
+
+            if (state.mistakes.length > 0) {
+                mistakesBox.classList.remove('hidden');
+                mistakesList.innerHTML = state.mistakes.map(m => {
+                    const label = m.title || m.term || m.badge || m.source || "Питання";
+                    const ans = m.options[m.correct];
+                    return `
+                        <li class="bg-cream border border-borderLine p-3 rounded-[12px]">
+                            <div class="text-[11px] font-bold text-muted">${label}</div>
+                            <div class="font-extrabold text-olive mt-0.5">✓ ${ans}</div>
+                        </li>
+                    `;
+                }).join('');
+            } else {
+                mistakesBox.classList.add('hidden');
+            }
+
+            document.getElementById('resRepeatBtn').onclick = () => {
+                if (state.mode === 'mistakes') {
+                    launchMode('quotes');
+                } else {
+                    launchMode(state.mode);
+                }
+            };
+        }
+
+        function practiceMistakes() {
+            if (!state.mistakes.length) return;
+            state.pool = shuffleArray(state.mistakes);
+            state.mode = 'mistakes';
+            state.idx = 0;
+            state.correct = 0;
+            state.sessionXp = 0;
+            state.mistakes = [];
+            state.answered = false;
+
+            document.getElementById('quizHeaderLabel').innerHTML = `${renderAppleEmoji('🎯', 19)}<span>Відпрацювання помилок</span>`;
+            showView('viewQuiz');
+            renderQuizItem();
+        }
+
+        /* -------------------------------------------------------------------------
+           14. КЕРУВАННЯ З КЛАВІАТУРИ (1–4, ENTER, ПРОБІЛ, ESC)
+           ------------------------------------------------------------------------- */
+        document.addEventListener('keydown', (e) => {
+            const modal = document.getElementById('photoLightbox');
+            if (!modal.classList.contains('hidden')) {
+                if (e.key === 'Escape') closePhotoModal();
+                return;
+            }
+
+            if (['quotes', 'rulers', 'culture', 'terms', 'mistakes'].includes(state.mode)) {
+                if (!state.answered && ['1', '2', '3', '4'].includes(e.key)) {
+                    const idx = parseInt(e.key, 10) - 1;
+                    const btns = document.querySelectorAll('.q-opt');
+                    if (btns[idx]) btns[idx].click();
+                } else if (state.answered && (e.key === 'Enter' || e.key === ' ')) {
+                    e.preventDefault();
+                    advanceQuiz();
+                }
+            } else if (state.mode === 'flashcards') {
+                if (e.key === ' ') {
+                    e.preventDefault();
+                    flipFlashCard();
+                } else if (e.key === 'ArrowRight') {
+                    nextFlashCard();
+                } else if (e.key === 'ArrowLeft') {
+                    prevFlashCard();
+                }
+            }
+        });
+
+        window.onload = function() {
+            hydrateStaticEmojis();
+            syncHeader();
+        };
+    </script>
+</body>
+</html>
